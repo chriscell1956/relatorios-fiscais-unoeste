@@ -4,6 +4,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.sql.Connection;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -21,8 +22,10 @@ public class StatusController
     public Map<String, String> status()
     {
         Map<String, String> resposta = new LinkedHashMap<>();
+
         resposta.put("aplicacao", "online");
         resposta.put("sistema", "Central de Relatórios - Segurança Unoeste");
+
         return resposta;
     }
 
@@ -31,14 +34,10 @@ public class StatusController
     {
         Map<String, String> resposta = new LinkedHashMap<>();
 
-        try
+        try (Connection conexao = jdbcTemplate.getDataSource().getConnection())
         {
-            String banco = jdbcTemplate.queryForObject(
-                "SELECT current_database()", String.class
-            );
-            String usuario = jdbcTemplate.queryForObject(
-                "SELECT current_user", String.class
-            );
+            String banco = conexao.getMetaData().getDatabaseProductName();
+            String usuario = conexao.getMetaData().getUserName();
 
             resposta.put("conexao", "OK");
             resposta.put("banco", banco);
