@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Central de Relatórios</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; color: #202938; }
+        main { max-width: 760px; margin: auto; }
+        h1 { color: #17365d; }
+        .item { padding: 14px; border: 1px solid #d8dee8; border-radius: 8px; margin: 12px 0; }
+        a { color: #1456a0; }
+    </style>
+</head>
+<body>
+<main>
+    <h1 th:text="${titulo}">Central de Relatórios - Segurança Unoeste</h1>
+    <p>Estrutura inicial do sistema criada e em execução.</p>
+    <div class="item">
+        <strong>Status da aplicação:</strong>
+        <a href="/api/status">Consultar status</a>
+    </div>
+    <div class="item">
+        <strong>Teste do PostgreSQL:</strong>
+        <a href="/api/teste-conexao">Testar conexão (exige login)</a>
+    </div>
+    <p>Próxima etapa: configurar acesso seguro ao banco Azure e implementar os módulos de relatórios.</p>
+</main>
+</body>
+</html>
