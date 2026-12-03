@@ -1,6 +1,7 @@
 -- Fundacao inicial da Central de Relatorios
--- Identificadores UUID sao gerados pela aplicacao (Java), nao pelo banco.
--- Compatibilidade pretendida: H2 2.x e PostgreSQL.
+-- UUIDs sao gerados pela aplicacao Java.
+-- SQL preparado para H2 2.x e PostgreSQL.
+-- Todas as relacoes operacionais respeitam a organizacao (multi-tenant).
 
 CREATE TABLE organizacoes (
     id UUID PRIMARY KEY,
@@ -30,9 +31,9 @@ CREATE TABLE vinculos_usuarios (
     perfil VARCHAR(40) NOT NULL,
     situacao VARCHAR(20) NOT NULL DEFAULT 'ATIVO',
     criado_em TIMESTAMP WITH TIME ZONE NOT NULL,
+    CONSTRAINT uq_vinculo_org_usuario UNIQUE (organizacao_id, usuario_id),
     CONSTRAINT fk_vinculos_organizacao FOREIGN KEY (organizacao_id) REFERENCES organizacoes(id),
-    CONSTRAINT fk_vinculos_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id),
-    CONSTRAINT uq_vinculo_usuario_organizacao UNIQUE (organizacao_id, usuario_id)
+    CONSTRAINT fk_vinculos_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
 );
 
 CREATE TABLE unidades (
@@ -43,8 +44,9 @@ CREATE TABLE unidades (
     estado VARCHAR(2),
     situacao VARCHAR(20) NOT NULL DEFAULT 'ATIVA',
     criado_em TIMESTAMP WITH TIME ZONE NOT NULL,
-    CONSTRAINT fk_unidades_organizacao FOREIGN KEY (organizacao_id) REFERENCES organizacoes(id),
-    CONSTRAINT uq_unidade_nome UNIQUE (organizacao_id, nome)
+    CONSTRAINT uq_unidade_org_id UNIQUE (organizacao_id, id),
+    CONSTRAINT uq_unidade_nome UNIQUE (organizacao_id, nome),
+    CONSTRAINT fk_unidades_organizacao FOREIGN KEY (organizacao_id) REFERENCES organizacoes(id)
 );
 
 CREATE TABLE equipes (
@@ -54,9 +56,10 @@ CREATE TABLE equipes (
     nome VARCHAR(120) NOT NULL,
     situacao VARCHAR(20) NOT NULL DEFAULT 'ATIVA',
     criado_em TIMESTAMP WITH TIME ZONE NOT NULL,
+    CONSTRAINT uq_equipe_org_id UNIQUE (organizacao_id, id),
+    CONSTRAINT uq_equipe_nome UNIQUE (organizacao_id, nome),
     CONSTRAINT fk_equipes_organizacao FOREIGN KEY (organizacao_id) REFERENCES organizacoes(id),
-    CONSTRAINT fk_equipes_unidade FOREIGN KEY (unidade_id) REFERENCES unidades(id),
-    CONSTRAINT uq_equipe_nome UNIQUE (organizacao_id, nome)
+    CONSTRAINT fk_equipes_unidade FOREIGN KEY (organizacao_id, unidade_id) REFERENCES unidades(organizacao_id, id)
 );
 
 CREATE TABLE codigos_dp (
@@ -69,8 +72,9 @@ CREATE TABLE codigos_dp (
     observacoes TEXT,
     situacao VARCHAR(20) NOT NULL DEFAULT 'ATIVO',
     criado_em TIMESTAMP WITH TIME ZONE NOT NULL,
-    CONSTRAINT fk_codigos_dp_organizacao FOREIGN KEY (organizacao_id) REFERENCES organizacoes(id),
-    CONSTRAINT uq_codigo_dp UNIQUE (organizacao_id, codigo)
+    CONSTRAINT uq_codigo_dp_org_id UNIQUE (organizacao_id, id),
+    CONSTRAINT uq_codigo_dp UNIQUE (organizacao_id, codigo),
+    CONSTRAINT fk_codigos_dp_organizacao FOREIGN KEY (organizacao_id) REFERENCES organizacoes(id)
 );
 
 CREATE TABLE vigilantes (
@@ -85,13 +89,14 @@ CREATE TABLE vigilantes (
     situacao VARCHAR(20) NOT NULL DEFAULT 'ATIVO',
     criado_em TIMESTAMP WITH TIME ZONE NOT NULL,
     atualizado_em TIMESTAMP WITH TIME ZONE,
-    CONSTRAINT fk_vigilantes_organizacao FOREIGN KEY (organizacao_id) REFERENCES organizacoes(id),
-    CONSTRAINT fk_vigilantes_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id),
-    CONSTRAINT fk_vigilantes_unidade FOREIGN KEY (unidade_id) REFERENCES unidades(id),
-    CONSTRAINT fk_vigilantes_equipe FOREIGN KEY (equipe_id) REFERENCES equipes(id),
-    CONSTRAINT fk_vigilantes_codigo_dp FOREIGN KEY (codigo_dp_id) REFERENCES codigos_dp(id),
+    CONSTRAINT uq_vigilante_org_id UNIQUE (organizacao_id, id),
     CONSTRAINT uq_vigilante_matricula UNIQUE (organizacao_id, matricula),
-    CONSTRAINT uq_vigilante_usuario UNIQUE (usuario_id)
+    CONSTRAINT uq_vigilante_usuario_org UNIQUE (organizacao_id, usuario_id),
+    CONSTRAINT fk_vigilantes_organizacao FOREIGN KEY (organizacao_id) REFERENCES organizacoes(id),
+    CONSTRAINT fk_vigilantes_vinculo_usuario FOREIGN KEY (organizacao_id, usuario_id) REFERENCES vinculos_usuarios(organizacao_id, usuario_id),
+    CONSTRAINT fk_vigilantes_unidade FOREIGN KEY (organizacao_id, unidade_id) REFERENCES unidades(organizacao_id, id),
+    CONSTRAINT fk_vigilantes_equipe FOREIGN KEY (organizacao_id, equipe_id) REFERENCES equipes(organizacao_id, id),
+    CONSTRAINT fk_vigilantes_codigo_dp FOREIGN KEY (organizacao_id, codigo_dp_id) REFERENCES codigos_dp(organizacao_id, id)
 );
 
 CREATE TABLE plantoes (
@@ -103,15 +108,17 @@ CREATE TABLE plantoes (
     fim_em TIMESTAMP WITH TIME ZONE,
     situacao VARCHAR(20) NOT NULL DEFAULT 'EM_ANDAMENTO',
     criado_em TIMESTAMP WITH TIME ZONE NOT NULL,
+    CONSTRAINT uq_plantao_org_id UNIQUE (organizacao_id, id),
+    CONSTRAINT uq_plantao_org_id_fiscal UNIQUE (organizacao_id, id, fiscal_id),
     CONSTRAINT fk_plantoes_organizacao FOREIGN KEY (organizacao_id) REFERENCES organizacoes(id),
-    CONSTRAINT fk_plantoes_fiscal FOREIGN KEY (fiscal_id) REFERENCES vigilantes(id),
-    CONSTRAINT fk_plantoes_unidade FOREIGN KEY (unidade_id) REFERENCES unidades(id)
+    CONSTRAINT fk_plantoes_fiscal FOREIGN KEY (organizacao_id, fiscal_id) REFERENCES vigilantes(organizacao_id, id),
+    CONSTRAINT fk_plantoes_unidade FOREIGN KEY (organizacao_id, unidade_id) REFERENCES unidades(organizacao_id, id)
 );
 
 CREATE TABLE relatorios (
     id UUID PRIMARY KEY,
     organizacao_id UUID NOT NULL,
-    plantao_id UUID NOT NULL UNIQUE,
+    plantao_id UUID NOT NULL,
     fiscal_id UUID NOT NULL,
     data_relatorio DATE NOT NULL,
     data_ocorrencia TIMESTAMP WITH TIME ZONE,
@@ -123,10 +130,24 @@ CREATE TABLE relatorios (
     lido_por_usuario_id UUID,
     criado_em TIMESTAMP WITH TIME ZONE NOT NULL,
     atualizado_em TIMESTAMP WITH TIME ZONE,
+    CONSTRAINT uq_relatorio_plantao UNIQUE (organizacao_id, plantao_id),
+    CONSTRAINT uq_relatorio_org_id UNIQUE (organizacao_id, id),
     CONSTRAINT fk_relatorios_organizacao FOREIGN KEY (organizacao_id) REFERENCES organizacoes(id),
-    CONSTRAINT fk_relatorios_plantao FOREIGN KEY (plantao_id) REFERENCES plantoes(id),
-    CONSTRAINT fk_relatorios_fiscal FOREIGN KEY (fiscal_id) REFERENCES vigilantes(id),
-    CONSTRAINT fk_relatorios_leitor FOREIGN KEY (lido_por_usuario_id) REFERENCES usuarios(id)
+    CONSTRAINT fk_relatorios_plantao_fiscal FOREIGN KEY (organizacao_id, plantao_id, fiscal_id) REFERENCES plantoes(organizacao_id, id, fiscal_id),
+    CONSTRAINT fk_relatorios_leitor FOREIGN KEY (organizacao_id, lido_por_usuario_id) REFERENCES vinculos_usuarios(organizacao_id, usuario_id)
+);
+
+CREATE TABLE aditamentos_relatorios (
+    id UUID PRIMARY KEY,
+    organizacao_id UUID NOT NULL,
+    relatorio_id UUID NOT NULL,
+    usuario_id UUID NOT NULL,
+    motivo TEXT,
+    texto_aditamento TEXT NOT NULL,
+    criado_em TIMESTAMP WITH TIME ZONE NOT NULL,
+    CONSTRAINT uq_aditamento_org_id UNIQUE (organizacao_id, id),
+    CONSTRAINT fk_aditamentos_relatorio FOREIGN KEY (organizacao_id, relatorio_id) REFERENCES relatorios(organizacao_id, id),
+    CONSTRAINT fk_aditamentos_usuario FOREIGN KEY (organizacao_id, usuario_id) REFERENCES vinculos_usuarios(organizacao_id, usuario_id)
 );
 
 CREATE TABLE tratativas (
@@ -142,10 +163,10 @@ CREATE TABLE tratativas (
     criada_em TIMESTAMP WITH TIME ZONE NOT NULL,
     atualizada_em TIMESTAMP WITH TIME ZONE,
     concluida_em TIMESTAMP WITH TIME ZONE,
-    CONSTRAINT fk_tratativas_organizacao FOREIGN KEY (organizacao_id) REFERENCES organizacoes(id),
-    CONSTRAINT fk_tratativas_relatorio FOREIGN KEY (relatorio_id) REFERENCES relatorios(id),
-    CONSTRAINT fk_tratativas_criador FOREIGN KEY (criado_por_usuario_id) REFERENCES usuarios(id),
-    CONSTRAINT fk_tratativas_responsavel FOREIGN KEY (responsavel_usuario_id) REFERENCES usuarios(id)
+    CONSTRAINT uq_tratativa_org_id UNIQUE (organizacao_id, id),
+    CONSTRAINT fk_tratativas_relatorio FOREIGN KEY (organizacao_id, relatorio_id) REFERENCES relatorios(organizacao_id, id),
+    CONSTRAINT fk_tratativas_criador FOREIGN KEY (organizacao_id, criado_por_usuario_id) REFERENCES vinculos_usuarios(organizacao_id, usuario_id),
+    CONSTRAINT fk_tratativas_responsavel FOREIGN KEY (organizacao_id, responsavel_usuario_id) REFERENCES vinculos_usuarios(organizacao_id, usuario_id)
 );
 
 CREATE TABLE mensagens_tratativas (
@@ -155,9 +176,8 @@ CREATE TABLE mensagens_tratativas (
     usuario_id UUID NOT NULL,
     mensagem TEXT NOT NULL,
     criada_em TIMESTAMP WITH TIME ZONE NOT NULL,
-    CONSTRAINT fk_mensagens_organizacao FOREIGN KEY (organizacao_id) REFERENCES organizacoes(id),
-    CONSTRAINT fk_mensagens_tratativa FOREIGN KEY (tratativa_id) REFERENCES tratativas(id),
-    CONSTRAINT fk_mensagens_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+    CONSTRAINT fk_mensagens_tratativa FOREIGN KEY (organizacao_id, tratativa_id) REFERENCES tratativas(organizacao_id, id),
+    CONSTRAINT fk_mensagens_usuario FOREIGN KEY (organizacao_id, usuario_id) REFERENCES vinculos_usuarios(organizacao_id, usuario_id)
 );
 
 CREATE TABLE modulos (
@@ -182,9 +202,9 @@ CREATE TABLE planos_modulos (
     plano_id UUID NOT NULL,
     modulo_id UUID NOT NULL,
     criado_em TIMESTAMP WITH TIME ZONE NOT NULL,
+    CONSTRAINT uq_plano_modulo UNIQUE (plano_id, modulo_id),
     CONSTRAINT fk_planos_modulos_plano FOREIGN KEY (plano_id) REFERENCES planos(id),
-    CONSTRAINT fk_planos_modulos_modulo FOREIGN KEY (modulo_id) REFERENCES modulos(id),
-    CONSTRAINT uq_plano_modulo UNIQUE (plano_id, modulo_id)
+    CONSTRAINT fk_planos_modulos_modulo FOREIGN KEY (modulo_id) REFERENCES modulos(id)
 );
 
 CREATE TABLE assinaturas (
@@ -209,14 +229,17 @@ CREATE TABLE registros_auditoria (
     detalhes TEXT,
     registrado_em TIMESTAMP WITH TIME ZONE NOT NULL,
     CONSTRAINT fk_auditoria_organizacao FOREIGN KEY (organizacao_id) REFERENCES organizacoes(id),
-    CONSTRAINT fk_auditoria_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+    CONSTRAINT fk_auditoria_usuario FOREIGN KEY (organizacao_id, usuario_id) REFERENCES vinculos_usuarios(organizacao_id, usuario_id)
 );
 
 CREATE INDEX idx_vinculos_usuario ON vinculos_usuarios(usuario_id);
-CREATE INDEX idx_vigilantes_unidade ON vigilantes(unidade_id);
-CREATE INDEX idx_plantoes_fiscal_inicio ON plantoes(fiscal_id, inicio_em);
+CREATE INDEX idx_equipes_unidade ON equipes(organizacao_id, unidade_id);
+CREATE INDEX idx_vigilantes_unidade ON vigilantes(organizacao_id, unidade_id);
+CREATE INDEX idx_vigilantes_equipe ON vigilantes(organizacao_id, equipe_id);
+CREATE INDEX idx_plantoes_fiscal_inicio ON plantoes(organizacao_id, fiscal_id, inicio_em);
 CREATE INDEX idx_relatorios_organizacao_data ON relatorios(organizacao_id, data_relatorio);
-CREATE INDEX idx_tratativas_relatorio ON tratativas(relatorio_id);
+CREATE INDEX idx_aditamentos_relatorio_data ON aditamentos_relatorios(organizacao_id, relatorio_id, criado_em);
+CREATE INDEX idx_tratativas_relatorio ON tratativas(organizacao_id, relatorio_id);
 CREATE INDEX idx_tratativas_situacao ON tratativas(organizacao_id, situacao);
-CREATE INDEX idx_mensagens_tratativa_data ON mensagens_tratativas(tratativa_id, criada_em);
+CREATE INDEX idx_mensagens_tratativa_data ON mensagens_tratativas(organizacao_id, tratativa_id, criada_em);
 CREATE INDEX idx_auditoria_organizacao_data ON registros_auditoria(organizacao_id, registrado_em);
