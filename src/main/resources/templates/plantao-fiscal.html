@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel do Fiscal - Plantão e Relatório</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f9; margin: 0; padding: 20px; color: #202938; }
+        .container { max-width: 900px; margin: auto; background: #ffffff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        h1 { color: #17365d; margin-top: 0; font-size: 24px; border-bottom: 2px solid #eaeef4; padding-bottom: 12px; }
+        h2 { color: #1456a0; font-size: 18px; margin-top: 25px; }
+        .card { background: #f8fafc; border: 1px solid #d8dee8; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px; }
+        input, select, textarea { width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
+        textarea { resize: vertical; height: 120px; }
+        button { background-color: #1456a0; color: white; border: none; padding: 12px 20px; font-size: 16px; border-radius: 6px; cursor: pointer; font-weight: 600; width: 100%; }
+        button:hover { background-color: #0f417a; }
+        .status-badge { display: inline-block; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; background-color: #e0f2fe; color: #0369a1; margin-bottom: 15px; }
+        .footer-nav { margin-top: 20px; text-align: center; }
+        .footer-nav a { color: #1456a0; text-decoration: none; font-weight: 600; }
+        .footer-nav a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+<main class="container">
+    <h1>Painel de Controle do Fiscal — Plantão de 12h</h1>
+    <div class="status-badge">Status: Plantão em Andamento</div>
+
+    <div class="card">
+        <h2>Informações do Plantão</h2>
+        <form>
+            <label for="fiscal">Fiscal Responsável:</label>
+            <input type="text" id="fiscal" value="Fiscal de Plantão (Exemplo)" readonly>
+
+            <label for="unidade">Unidade / Local:</label>
+            <select id="unidade">
+                <option value="campus1">Campus I — Sede Principal</option>
+                <option value="campus2">Campus II — Faculdades</option>
+                <option value="hospital">Hospital Universitário</option>
+            </select>
+
+            <label for="inicio">Início do Plantão:</label>
+            <input type="datetime-local" id="inicio" value="2026-12-04T07:00">
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Registro Progressivo do Relatório do Plantão</h2>
+        <p style="font-size: 13px; color: #64748b; margin-top: 0;">O fiscal pode registrar ocorrências progressivamente durante as 12 horas. As alterações são salvas para posterior entrega ao supervisor.</p>
+        <form>
+            <label for="ocorrencia">Descrição da Ocorrência / Atividade:</label>
+            <textarea id="ocorrencia" placeholder="Descreva os fatos observados, rondas realizadas ou ocorrências durante o plantão..."></textarea>
+
+            <label for="importancia">Nível de Importância:</label>
+            <select id="importancia">
+                <option value="NORMAL">Normal</option>
+                <option value="ATENCAO">Atenção</option>
+                <option value="URGENTE">Urgente / Crítico</option>
+            </select>
+
+            <button type="button" onclick="alert('Registro salvo com sucesso (Protótipo local)!')">Salvar Progresso do Relatório</button>
+        </form>
+    </div>
+
+    <div class="footer-nav">
+        <a href="/">← Voltar à Página Inicial</a>
+    </div>
+</main>
+</body>
+</html>
