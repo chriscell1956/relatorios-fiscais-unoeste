@@ -1,4 +1,4 @@
-package br.com.unoeste.relatorios.entidade;
+﻿package br.com.unoeste.relatorios.entidade;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -10,7 +10,7 @@ import java.util.UUID;
 
 /**
  * JPA mapping for the codigos_dp table in the initial migration.
- * Relationship identifiers remain UUIDs to preserve the schema composite keys.
+ * Os identificadores de relacionamento permanecem como UUIDs para preservar as chaves compostas do esquema.
  */
 @Entity
 @Table(name = "codigos_dp")
@@ -120,3 +120,4 @@ public class CodigoDp {
     }
 
 }
+
