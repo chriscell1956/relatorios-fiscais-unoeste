@@ -1,4 +1,4 @@
-﻿package br.com.unoeste.relatorios.entidade;
+package br.com.unoeste.relatorios.entidade;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
