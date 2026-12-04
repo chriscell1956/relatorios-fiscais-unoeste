@@ -1,4 +1,4 @@
-package br.com.unoeste.relatorios.config;
+package br.com.unoeste.relatorios.configuracao;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

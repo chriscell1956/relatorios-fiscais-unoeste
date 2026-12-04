@@ -2,3 +2,4 @@
 .idea/
 data/
 *.iml
+.openclaw/workspaces/

@@ -1,4 +1,4 @@
-package br.com.unoeste.relatorios.controller;
+package br.com.unoeste.relatorios.controlador;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
