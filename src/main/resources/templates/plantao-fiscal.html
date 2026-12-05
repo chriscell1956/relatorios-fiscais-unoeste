@@ -3,68 +3,380 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Painel do Fiscal - Plantão e Relatório</title>
+    <title th:text="${titulo}">Central de Relatórios - Segurança Unoeste</title>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f9; margin: 0; padding: 20px; color: #202938; }
-        .container { max-width: 900px; margin: auto; background: #ffffff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
-        h1 { color: #17365d; margin-top: 0; font-size: 24px; border-bottom: 2px solid #eaeef4; padding-bottom: 12px; }
-        h2 { color: #1456a0; font-size: 18px; margin-top: 25px; }
-        .card { background: #f8fafc; border: 1px solid #d8dee8; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
-        label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px; }
-        input, select, textarea { width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
-        textarea { resize: vertical; height: 120px; }
-        button { background-color: #1456a0; color: white; border: none; padding: 12px 20px; font-size: 16px; border-radius: 6px; cursor: pointer; font-weight: 600; width: 100%; }
-        button:hover { background-color: #0f417a; }
-        .status-badge { display: inline-block; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; background-color: #e0f2fe; color: #0369a1; margin-bottom: 15px; }
-        .footer-nav { margin-top: 20px; text-align: center; }
-        .footer-nav a { color: #1456a0; text-decoration: none; font-weight: 600; }
-        .footer-nav a:hover { text-decoration: underline; }
+        :root {
+            --azul-primario: #17365d;
+            --azul-secundario: #1456a0;
+            --azul-hover: #0f417a;
+            --azul-claro: #e0f2fe;
+            --azul-texto: #0369a1;
+            --cinza-fundo: #f4f6f9;
+            --cinza-card: #ffffff;
+            --cinza-borda: #cbd5e1;
+            --cinza-texto: #334155;
+            --cinza-suave: #64748b;
+            --verde-sucesso: #10b981;
+            --verde-fundo: #d1fae5;
+            --amarelo-alerta: #f59e0b;
+            --amarelo-fundo: #fef3c7;
+            --vermelho-critico: #ef4444;
+            --vermelho-fundo: #fee2e2;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            background-color: var(--cinza-fundo);
+            color: var(--cinza-texto);
+            line-height: 1.5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        /* Topo / Cabecalho Institucional */
+        header.cabecalho {
+            background: linear-gradient(135deg, var(--azul-primario) 0%, var(--azul-secundario) 100%);
+            color: #ffffff;
+            padding: 24px 28px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 14px rgba(23, 54, 93, 0.15);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        header.cabecalho h1 {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        header.cabecalho p {
+            font-size: 13px;
+            color: #e2e8f0;
+            margin-top: 4px;
+        }
+
+        .badge-escala {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        /* Alerta de Sucesso */
+        .alerta-sucesso {
+            background-color: var(--verde-fundo);
+            color: #065f46;
+            border-left: 4px solid var(--verde-sucesso);
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+
+        /* Cards Principais */
+        .card {
+            background: var(--cinza-card);
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .card-titulo {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--azul-primario);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 12px;
+        }
+
+        /* Formularios */
+        .grupo-campo {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--azul-primario);
+            margin-bottom: 6px;
+        }
+
+        input[type="text"],
+        input[type="datetime-local"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--cinza-borda);
+            border-radius: 8px;
+            font-size: 14px;
+            color: var(--cinza-texto);
+            background-color: #f8fafc;
+            transition: all 0.2s ease-in-out;
+            font-family: inherit;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--azul-secundario);
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(20, 86, 160, 0.12);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .campo-ajuda {
+            font-size: 12px;
+            color: var(--cinza-suave);
+            margin-top: 4px;
+        }
+
+        .grid-campos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        /* Botao de Acao */
+        button.btn-primario {
+            background-color: var(--azul-secundario);
+            color: #ffffff;
+            border: none;
+            padding: 12px 24px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+            box-shadow: 0 4px 10px rgba(20, 86, 160, 0.2);
+        }
+
+        button.btn-primario:hover {
+            background-color: var(--azul-hover);
+        }
+
+        button.btn-primario:active {
+            transform: scale(0.99);
+        }
+
+        /* Tabela de Relatorios */
+        .tabela-container {
+            overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            margin-top: 12px;
+        }
+
+        table.tabela-dados {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            text-align: left;
+        }
+
+        table.tabela-dados th {
+            background-color: #f8fafc;
+            color: var(--azul-primario);
+            font-weight: 700;
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--cinza-borda);
+            white-space: nowrap;
+        }
+
+        table.tabela-dados td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #f1f5f9;
+            color: var(--cinza-texto);
+            vertical-align: top;
+        }
+
+        table.tabela-dados tr:hover {
+            background-color: #fbfcfe;
+        }
+
+        /* Badges de Status / Importancia */
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-normal {
+            background-color: var(--azul-claro);
+            color: var(--azul-texto);
+        }
+
+        .badge-atencao {
+            background-color: var(--amarelo-fundo);
+            color: #92400e;
+        }
+
+        .badge-urgente {
+            background-color: var(--vermelho-fundo);
+            color: #991b1b;
+        }
+
+        .badge-situacao {
+            background-color: #f1f5f9;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+        }
+
+        .vazio-aviso {
+            padding: 24px;
+            text-align: center;
+            color: var(--cinza-suave);
+            font-size: 13px;
+            font-style: italic;
+        }
+
+        /* Rodape */
+        footer.rodape {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 13px;
+            color: var(--cinza-suave);
+        }
+
+        footer.rodape a {
+            color: var(--azul-secundario);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        footer.rodape a:hover {
+            text-decoration: underline;
+        }
     </style>
 </head>
 <body>
-<main class="container">
-    <h1>Painel de Controle do Fiscal — Plantão de 12h</h1>
-    <div class="status-badge">Status: Plantão em Andamento</div>
+<div class="container">
+    <header class="cabecalho">
+        <div>
+            <h1 th:text="${titulo}">Central de Relatórios — Segurança Unoeste</h1>
+            <p>Módulo Operacional do Fiscal — Registro e Acompanhamento de Plantão</p>
+        </div>
+        <div class="badge-escala">Escala Oficial — Dezembro 2026</div>
+    </header>
 
-    <div class="card">
-        <h2>Informações do Plantão</h2>
-        <form>
-            <label for="fiscal">Fiscal Responsável:</label>
-            <input type="text" id="fiscal" value="Fiscal de Plantão (Exemplo)" readonly>
+    <div th:if="${param.sucesso}" class="alerta-sucesso">
+        ✓ Ocorrência/Relatório registrado e persistido com sucesso no banco de dados!
+    </div>
 
-            <label for="unidade">Unidade / Local:</label>
-            <select id="unidade">
-                <option value="campus1">Campus I — Sede Principal</option>
-                <option value="campus2">Campus II — Faculdades</option>
-                <option value="hospital">Hospital Universitário</option>
-            </select>
+    <!-- Card 1: Registro do Relatorio -->
+    <section class="card">
+        <h2 class="card-titulo">
+            <span>📝</span> Novo Registro de Plantão e Ocorrência
+        </h2>
+        <form th:action="@{/plantao/salvar}" method="post">
+            <div class="grid-campos">
+                <div class="grupo-campo">
+                    <label for="vigilanteId">Fiscal / Vigilante Responsável:</label>
+                    <select id="vigilanteId" name="vigilanteId" required>
+                        <option th:each="v : ${vigilantes}" th:value="${v.id}" th:text="${v.nome + ' (Matrícula: ' + v.matricula + ')'}"></option>
+                    </select>
+                    <div class="campo-ajuda">Conforme escala oficial homologada no departamento.</div>
+                </div>
 
-            <label for="inicio">Início do Plantão:</label>
-            <input type="datetime-local" id="inicio" value="2026-12-04T07:00">
+                <div class="grupo-campo">
+                    <label for="importancia">Nível de Importância:</label>
+                    <select id="importancia" name="importancia">
+                        <option value="NORMAL">Normal (Rotina e Rondas)</option>
+                        <option value="ATENCAO">Atenção (Ocorrência sem gravidade)</option>
+                        <option value="URGENTE">Urgente / Crítico (Incidente grave)</option>
+                    </select>
+                    <div class="campo-ajuda">Determina a prioridade de leitura do supervisor.</div>
+                </div>
+            </div>
+
+            <div class="grupo-campo">
+                <label for="textoRelatorio">Descrição das Atividades, Rondas e Ocorrências:</label>
+                <textarea id="textoRelatorio" name="textoRelatorio" placeholder="Relate com clareza as ocorrências, rondas nos postos, trocas de turno ou substituições durante o plantão..." required></textarea>
+                <div class="campo-ajuda">O fiscal pode salvar progressivamente durante as 12 horas de plantão.</div>
+            </div>
+
+            <button type="submit" class="btn-primario">Gravar e Persistir Ocorrência</button>
         </form>
-    </div>
+    </section>
 
-    <div class="card">
-        <h2>Registro Progressivo do Relatório do Plantão</h2>
-        <p style="font-size: 13px; color: #64748b; margin-top: 0;">O fiscal pode registrar ocorrências progressivamente durante as 12 horas. As alterações são salvas para posterior entrega ao supervisor.</p>
-        <form>
-            <label for="ocorrencia">Descrição da Ocorrência / Atividade:</label>
-            <textarea id="ocorrencia" placeholder="Descreva os fatos observados, rondas realizadas ou ocorrências durante o plantão..."></textarea>
+    <!-- Card 2: Lista de Relatorios Salvos -->
+    <section class="card">
+        <h2 class="card-titulo">
+            <span>📋</span> Ocorrências e Relatórios Gravados
+        </h2>
+        <div th:if="${#lists.isEmpty(relatoriosSalvos)}" class="vazio-aviso">
+            Nenhum relatório foi cadastrado até o momento neste ambiente. Preencha o formulário acima para registrar o primeiro evento.
+        </div>
 
-            <label for="importancia">Nível de Importância:</label>
-            <select id="importancia">
-                <option value="NORMAL">Normal</option>
-                <option value="ATENCAO">Atenção</option>
-                <option value="URGENTE">Urgente / Crítico</option>
-            </select>
+        <div th:if="${!#lists.isEmpty(relatoriosSalvos)}" class="tabela-container">
+            <table class="tabela-dados">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Importância</th>
+                        <th>Situação</th>
+                        <th>Descrição da Ocorrência</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${relatoriosSalvos}">
+                        <td style="font-weight: 600; white-space: nowrap;" th:text="${#temporals.format(r.dataRelatorio, 'dd/MM/yyyy')}">05/12/2026</td>
+                        <td>
+                            <span th:if="${r.importancia == 'NORMAL'}" class="badge badge-normal">Normal</span>
+                            <span th:if="${r.importancia == 'ATENCAO'}" class="badge badge-atencao">Atenção</span>
+                            <span th:if="${r.importancia == 'URGENTE'}" class="badge badge-urgente">Urgente</span>
+                        </td>
+                        <td>
+                            <span class="badge badge-situacao" th:text="${r.situacao}">EM_EDICAO</span>
+                        </td>
+                        <td style="word-break: break-word;" th:text="${r.textoRelatorio}">Descrição detalhada...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
 
-            <button type="button" onclick="alert('Registro salvo com sucesso (Protótipo local)!')">Salvar Progresso do Relatório</button>
-        </form>
-    </div>
-
-    <div class="footer-nav">
-        <a href="/">← Voltar à Página Inicial</a>
-    </div>
-</main>
+    <footer class="rodape">
+        <p>Departamento de Segurança Unoeste — <a href="/">Página Inicial</a></p>
+    </footer>
+</div>
 </body>
 </html>

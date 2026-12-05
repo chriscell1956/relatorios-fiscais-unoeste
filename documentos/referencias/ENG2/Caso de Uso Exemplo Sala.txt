@@ -1,0 +1,59 @@
+Caso de uso: Produzir Produtos
+atores: funcionário
+referências: RF_F1, RF_F2, RF_F3, RF_B2
+requisitos especiais: Transação em Banco de dados
+pré-condições: funcionario cadastrado, produto cadastrado,
+               matériaria prima cadastrada.
+pós-condições: produção registrada, estoques atualizados
+Breve descrição:
+  Ator informa produto produzido e matérias primas utilizadas
+  e o sistema atualiza os estoques.
+
+Fluxo Normal:
+1 - Ator informa dados do produto
+	a) código EAN
+	b) quantidade
+2 - Sistema valida dados e atualiza o estoque de produtos 
+    realizando o caso de uso atualizar 
+	estoque de produtos (RF_F2)
+3 - Ator informa dados da materia prima
+	a) código/nome
+	b)quantidade
+4 - Sistema valida os dados, atuliza o estoque de 
+    materias primas realizando o caso de uso atualizar
+    estque de materias primas(RF_F3), repete passos 3 e 4 
+	até que indique término, e finaliza o caso de uso.
+
+Fluxo Alternativo:
+2.1 - Produto inexistente
+ a) Sistema emite mensage e e pergunta ao usuário se deseja
+    finalizar ou informar outro produto.
+ b) Ator informa opção desejada
+ c) Sistema retorna ao passo 1.
+2.1.c - Deseja finalizar
+ a) Sistema finaliza o caso de uso.
+2.2) Quantidade inválida
+	a) Sistema emite mensagem e retorna ao passo 1.
+4.1 - Matéria prima inexistente
+ a) Sistema emite mensage e retorna ao passo 3
+4.2 - Quantidade inválida
+ a) Sistema emite mensagem e retorna ao passo 3.
+4.3 - Quantidade maior que o estoque
+ a) Sistema emite mensagem e retorna ao passo 3.
+ 
+ 
+Nome: Atualizar estoque do produto
+Referência: RF_F2
+Ator: Sistema
+Breve Descrição:
+ Sistema após uma venda, compra ... atualiza o estoque
+Requisitos especias:
+Pré-condições: venda realizada, produção realizada
+Pós-condições: estoque atualizados
+Fluxo Normal:
+1 - Sistema aumenta a quantidade de produtos
+
+Fluxo Alternativo:
+1.1 - Venda ou Devolução
+ a) Sistema diminui a quantidade de produtos
+	

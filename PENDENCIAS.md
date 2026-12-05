@@ -23,3 +23,16 @@
 - [ ] Identificar a pasta de backup acadêmico de engenharia indicada pelo usuário. `D:\Backup\backup BSI` parece conter backups de sistemas e não deve ser indexada sem confirmação.
 - [ ] Confirmar disciplina/tema de `D:\Unoeste\Projeto B3` a partir do conteúdo antes de classificá-lo como engenharia.
 - [ ] Decidir, com base em formatos e privacidade, se haverá catálogo/RAG local e como atualizar índices.
+
+## Pendências abertas após validação local em 2026-12-04
+
+- [ ] Implementar e validar autenticação e autorização por organização para `/plantao/**` antes de qualquer exposição externa.
+- [ ] Revisar a migration V2 e seus dados iniciais; há dados pessoais e hashes de senha de demonstração. Validar V2 também em PostgreSQL descartável antes de propor aplicação no Azure.
+- [ ] Autorizar a chave pública correta para o usuário `chris` na VM (ou localizar a chave privada correspondente). A chave privada local não deve ser enviada pelo chat.
+- [ ] Confirmar a branch/repositório oficial de implantação: o checkout usado na compilação está em `feature/fundacao-multitenant`, não em `main`.
+
+## Histórico OpenClaw entre computadores
+
+- [ ] Confirmar na interface se o workspace abre após a exceção Git `safe.directory` para `workspace-clean`.
+- [ ] Recuperar as conversas do Gateway do computador do trabalho: conectar ambos os clientes ao mesmo Gateway ou gerar backup verificado no Gateway de origem e importar após preservar o estado do destino.
+- [ ] Antes de confiar no backup atual como restauração, gerar nova cópia com o Gateway parado para evitar arquivos SQLite abertos sem snapshot.

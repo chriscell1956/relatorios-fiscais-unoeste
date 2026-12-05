@@ -13,11 +13,4 @@ public class HomeController
         model.addAttribute("titulo", "Central de Relatórios - Segurança Unoeste");
         return "index";
     }
-
-    @GetMapping("/plantao")
-    public String plantao(Model model)
-    {
-        model.addAttribute("titulo", "Painel do Fiscal - Plantão e Relatório");
-        return "plantao-fiscal";
-    }
 }

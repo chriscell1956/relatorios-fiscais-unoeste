@@ -3,28 +3,172 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Central de Relatórios</title>
+    <title>Central de Relatórios — Segurança Unoeste</title>
     <style>
-        body { font-family: Arial, sans-serif; margin: 40px; color: #202938; }
-        main { max-width: 760px; margin: auto; }
-        h1 { color: #17365d; }
-        .item { padding: 14px; border: 1px solid #d8dee8; border-radius: 8px; margin: 12px 0; }
-        a { color: #1456a0; }
+        :root {
+            --azul-primario: #17365d;
+            --azul-secundario: #1456a0;
+            --azul-hover: #0f417a;
+            --cinza-fundo: #f4f6f9;
+            --cinza-card: #ffffff;
+            --cinza-borda: #cbd5e1;
+            --cinza-texto: #334155;
+            --cinza-suave: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            background-color: var(--cinza-fundo);
+            color: var(--cinza-texto);
+            line-height: 1.5;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 860px;
+            margin: 0 auto;
+        }
+
+        header.cabecalho {
+            background: linear-gradient(135deg, var(--azul-primario) 0%, var(--azul-secundario) 100%);
+            color: #ffffff;
+            padding: 28px 32px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 14px rgba(23, 54, 93, 0.15);
+        }
+
+        header.cabecalho h1 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        header.cabecalho p {
+            font-size: 14px;
+            color: #e2e8f0;
+            margin-top: 6px;
+        }
+
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .card-modulo {
+            background: var(--cinza-card);
+            border: 1px solid var(--cinza-borda);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .card-modulo:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+        }
+
+        .card-modulo h2 {
+            font-size: 16px;
+            color: var(--azul-primario);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-modulo p {
+            font-size: 13px;
+            color: var(--cinza-suave);
+            margin-bottom: 16px;
+            flex-grow: 1;
+        }
+
+        .btn-link {
+            display: inline-block;
+            background-color: var(--azul-secundario);
+            color: #ffffff;
+            padding: 10px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: center;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-link:hover {
+            background-color: var(--azul-hover);
+        }
+
+        .card-info {
+            background: #ffffff;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            padding: 20px;
+            margin-bottom: 24px;
+            font-size: 13px;
+        }
+
+        .card-info h3 {
+            font-size: 15px;
+            color: var(--azul-primario);
+            margin-bottom: 10px;
+        }
+
+        footer.rodape {
+            text-align: center;
+            font-size: 12px;
+            color: var(--cinza-suave);
+        }
     </style>
 </head>
 <body>
-<main>
-    <h1 th:text="${titulo}">Central de Relatórios - Segurança Unoeste</h1>
-    <p>Estrutura inicial do sistema criada e em execução.</p>
-    <div class="item">
-        <strong>Status da aplicação:</strong>
-        <a href="/api/status">Consultar status</a>
+<div class="container">
+    <header class="cabecalho">
+        <h1 th:text="${titulo}">Central de Relatórios — Segurança Unoeste</h1>
+        <p>Plataforma Corporativa de Registro de Plantões, Ocorrências e Tratativas</p>
+    </header>
+
+    <div class="grid-cards">
+        <div class="card-modulo">
+            <div>
+                <h2><span>🛡️</span> Painel do Fiscal</h2>
+                <p>Abertura de plantão de 12h, registro progressivo de rondas, ocorrências e substituições com a escala oficial.</p>
+            </div>
+            <a href="/plantao" class="btn-link">Acessar Painel do Fiscal →</a>
+        </div>
+
+        <div class="card-modulo">
+            <div>
+                <h2><span>🔍</span> Status do Sistema</h2>
+                <p>Verificação de integridade operacional da API, saúde do serviço e verificação de conexões ativas.</p>
+            </div>
+            <a href="/api/status" class="btn-link" target="_blank">Consultar API de Status →</a>
+        </div>
     </div>
-    <div class="item">
-        <strong>Teste do PostgreSQL:</strong>
-        <a href="/api/teste-conexao">Testar conexão (exige login)</a>
+
+    <div class="card-info">
+        <h3>ℹ️ Informações de Arquitetura e Governança</h3>
+        <p>• <strong>Fundação Multi-tenant:</strong> Mapeamento em 17 tabelas relacionais com isolamento estrito por organização.</p>
+        <p>• <strong>Regras do Plantão:</strong> Duração de 12 horas flexível para ocorrências ativas; imutabilidade e bloqueio estrito após leitura do supervisor.</p>
+        <p>• <strong>Escala Oficial:</strong> Integrada com a escala do Departamento de Segurança (Dezembro/2026).</p>
     </div>
-    <p>Próxima etapa: configurar acesso seguro ao banco Azure e implementar os módulos de relatórios.</p>
-</main>
+
+    <footer class="rodape">
+        <p>Universidade do Oeste Paulista (Unoeste) — FIPP / Departamento de Segurança Patrimonial</p>
+    </footer>
+</div>
 </body>
 </html>

@@ -1,0 +1,23 @@
+Solid - completo em 1 vídeo
+- https://www.youtube.com/watch?v=6SfrO3D4dHM (exemplos gerais)
+- https://www.youtube.com/watch?v=mkx0CdWiPRA (Java)
+
+Gostei mais desses:
+S - https://www.youtube.com/watch?v=9q_BWrCGMVM
+O - https://www.youtube.com/watch?v=UlSNpWFTU3Q
+L - https://www.youtube.com/watch?v=7hI75hKFMuM
+I - https://www.youtube.com/watch?v=QeuojKDdQNI
+D - https://www.youtube.com/watch?v=CbgoQbwh6yM
+
+Outro exemplo:
+S - https://www.youtube.com/watch?v=E999NEVsUWQ
+O - https://www.youtube.com/watch?v=qlndgM4GKWw
+L - https://www.youtube.com/watch?v=MlTJtw1DzY8&t=50s	
+I - https://www.youtube.com/watch?v=qjSR9AvkeXc
+D - https://www.youtube.com/watch?v=iUzfr4CWEYA
+
+
+Artigos:
+- https://www.freecodecamp.org/portuguese/news/os-principios-solid-da-programacao-orientada-a-objetos-explicados-em-bom-portugues/
+
+- https://www.treinaweb.com.br/blog/principios-solid-single-responsability-principle

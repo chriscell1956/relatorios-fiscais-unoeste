@@ -13,9 +13,11 @@ public class SecurityConfig
     {
         http
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/api/status", "/css/**").permitAll()
+                .requestMatchers("/", "/plantao/**", "/api/status", "/css/**", "/h2-console/**").permitAll()
                 .anyRequest().authenticated()
             )
+            .csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**", "/plantao/**"))
+            .headers(headers -> headers.frameOptions(frame -> frame.disable()))
             .formLogin(form -> form.permitAll())
             .logout(logout -> logout.permitAll());
 

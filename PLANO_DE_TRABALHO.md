@@ -31,3 +31,36 @@
 ## Convenção de status
 
 Use `Pendente`, `Em andamento`, `Aguardando revisão`, `Aguardando usuário`, `Bloqueado` ou `Concluído`. Inclua responsável e evidência; não marque progresso especulativo.
+
+## Execucao local — 2026-12-04
+
+- O JAR foi recompilado com JDK 21 pelo Maven embarcado na IntelliJ; `mvn clean package -DskipTests` passou.
+- `mvn test` passou: 1 teste confere somente as 17 tabelas da migration V1.
+- Foi corrigido localmente um UUID inválido na vinculação fiscal da migration V2. As migrations V1 e V2 foram aplicadas em H2 em memória descartável.
+- A aplicação iniciou em `127.0.0.1:18080`; a tela do plantão respondeu HTTP 200 e um relatório sintético foi gravado e exibido no H2 temporário.
+- Nenhum acesso, migration ou dado do Azure foi executado. O SSH para `chris@4.221.171.184` continua recusando a chave por `Permission denied (publickey)`.
+- O teste local revelou que `/plantao/**` está liberado sem autenticação. Não publicar esse fluxo externamente até definir e verificar autenticação e autorização.
+- O checkout permanece na branch `feature/fundacao-multitenant`, com mudanças locais preservadas; nenhuma alteração foi commitada ou enviada.
+
+## Diagnostico OpenClaw — 2026-12-04
+
+- `clawctl status` confirmou o Gateway local ativo na porta 18789; `gateway.mode` está como `local`.
+- O Gateway deste computador lista 5 sessões (4 do `main`, 1 do `professor-academico`), sem nodes pareados e sem transcrições Codex/Claude disponíveis para importação em prévia.
+- O workspace `workspace-clean` existe, mas o Git o recusava por proprietário diferente (`BUILTIN\Administradores` versus usuário do Gateway `N2-V4`). Foi adicionada uma exceção `safe.directory` somente para esse caminho; `git status` passou a funcionar. Falta o usuário reenviar uma mensagem curta para confirmar a preparação do workspace pela interface.
+- Foi criado um arquivo local de backup com checksum verificado. O utilitário avisou que bases SQLite estavam abertas e foram arquivadas sem snapshot/integrity checks; tratar como cópia auxiliar, não como restauração garantida.
+- Nenhuma sessão foi importada/restaurada ou removida. O histórico que existe no Gateway do computador do trabalho não está acessível nesta instalação; é necessário usar o Gateway que o possui ou transportar um backup originado nele.
+
+## Diagnostico apos reinicio — 2026-12-04
+
+- Gateway e sessao isolada continuam ativos após reiniciar o PC; a porta local 18789 responde. A exceção Git `safe.directory` permaneceu e `git status` no workspace-clean não acusa mais proprietário duvidoso.
+- A resolução DNS e o handshake TLS para `generativelanguage.googleapis.com` e `api.openai.com` funcionaram sem enviar prompts nem usar API.
+- A cadeia global segue `google/gemini-3.8-flash` → `google/gemini-3.5-flash-lite` → `openai/gpt-5.6-luna`.
+- Nos 100 eventos recentes do Gateway apareceram múltiplos registros HTTP 429 e alguns 503; isso é compatível com limite/indisponibilidade do provedor e não com bloqueio geral da rede local. Nenhuma chamada de geração foi feita nesta verificação.
+- Após o reinício, o Gateway ainda lista 5 sessões: 4 do `main` e 1 do `professor-academico`.
+
+## Gateway apos reinicio — 2026-12-05
+
+- A tentativa `openclaw gateway start` foi bloqueada porque o ciclo de vida e controlado externamente pelo `clawctl`.
+- `clawctl gateway-service start --json` iniciou o Gateway; depois a verificacao confirmou `running`, porta local 18789 acessivel e 5 sessoes mantidas (4 `main`, 1 `professor-academico`).
+- Nenhuma sessao foi restaurada, importada ou removida. A UI precisa apenas atualizar/reconectar.
+- A instabilidade 429/503 do provedor e separada do estado do Gateway e pode continuar.
