@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Alterar senha</title>
+<style>body{font-family:Arial,sans-serif;background:#f4f6f9;padding:32px}.card{max-width:460px;margin:auto;background:white;padding:28px;border-radius:12px;box-shadow:0 3px 12px #0002}label{display:block;margin-top:14px;font-weight:bold}input{width:100%;padding:11px;margin-top:6px;box-sizing:border-box}button{margin-top:20px;padding:11px 18px;background:#1456a0;color:white;border:0;border-radius:6px}.ok{color:#087f5b}.erro{color:#b42318}</style></head>
+<body><main class="card"><h1>Alterar senha</h1><p th:if="${erro}" class="erro" th:text="${erro}"></p><p th:if="${sucesso}" class="ok" th:text="${sucesso}"></p>
+<form method="post" action="/senha"><label for="senhaAtual">Senha atual</label><input id="senhaAtual" name="senhaAtual" type="password" required>
+<label for="novaSenha">Nova senha</label><input id="novaSenha" name="novaSenha" type="password" minlength="8" required>
+<label for="confirmacao">Confirmar nova senha</label><input id="confirmacao" name="confirmacao" type="password" minlength="8" required>
+<button type="submit">Salvar nova senha</button></form><p><a href="/plantao">Voltar ao plantão</a></p></main></body></html>
