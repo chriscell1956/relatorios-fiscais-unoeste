@@ -7,4 +7,6 @@ import java.util.UUID;
 
 @Repository
 public interface VigilanteRepositorio extends JpaRepository<Vigilante, UUID> {
+    java.util.Optional<Vigilante> findByMatricula(String matricula);
+    java.util.Optional<Vigilante> findByUsuarioId(java.util.UUID usuarioId);
 }

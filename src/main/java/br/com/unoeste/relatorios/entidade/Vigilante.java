@@ -4,6 +4,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
@@ -48,6 +49,10 @@ public class Vigilante {
 
     @Column(name = "atualizado_em")
     private OffsetDateTime atualizadoEm;
+
+    /** Descrição exibida no painel; não é persistida na tabela vigilantes. */
+    @Transient
+    private String descricaoUnidade;
 
     public Vigilante() {
     }
@@ -138,6 +143,14 @@ public class Vigilante {
 
     public void setAtualizadoEm(OffsetDateTime atualizadoEm) {
         this.atualizadoEm = atualizadoEm;
+    }
+
+    public String getDescricaoUnidade() {
+        return descricaoUnidade;
+    }
+
+    public void setDescricaoUnidade(String descricaoUnidade) {
+        this.descricaoUnidade = descricaoUnidade;
     }
 
 }

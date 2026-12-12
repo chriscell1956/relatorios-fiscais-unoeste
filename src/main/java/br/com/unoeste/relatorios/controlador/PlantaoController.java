@@ -6,17 +6,24 @@ import br.com.unoeste.relatorios.entidade.Vigilante;
 import br.com.unoeste.relatorios.repositorio.PlantaoRepositorio;
 import br.com.unoeste.relatorios.repositorio.RelatorioRepositorio;
 import br.com.unoeste.relatorios.repositorio.VigilanteRepositorio;
+import br.com.unoeste.relatorios.repositorio.UnidadeRepositorio;
+import br.com.unoeste.relatorios.repositorio.UsuarioRepositorio;
+import br.com.unoeste.relatorios.entidade.Unidade;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.security.core.Authentication;
 
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Controller
 public class PlantaoController {
@@ -25,17 +32,35 @@ public class PlantaoController {
     private VigilanteRepositorio vigilanteRepositorio;
 
     @Autowired
+    private UnidadeRepositorio unidadeRepositorio;
+
+    @Autowired
+    private UsuarioRepositorio usuarios;
+
+    @Autowired
     private PlantaoRepositorio plantaoRepositorio;
 
     @Autowired
     private RelatorioRepositorio relatorioRepositorio;
 
     @GetMapping("/plantao")
-    public String painelPlantao(Model model) {
+    public String painelPlantao(Model model, Authentication autenticacao) {
         List<Vigilante> vigilantes = vigilanteRepositorio.findAll();
+        Map<UUID, Unidade> unidades = unidadeRepositorio.findAll().stream()
+                .collect(Collectors.toMap(Unidade::getId, Function.identity()));
+        vigilantes.forEach(v -> {
+            Unidade unidade = unidades.get(v.getUnidadeId());
+            if (unidade != null) {
+                v.setDescricaoUnidade(unidade.getNome() + " — " + unidade.getCidade() + "/" + unidade.getEstado());
+            }
+        });
+        Vigilante vigilanteAutenticado = vigilanteRepositorio.findByUsuarioId(
+                usuarios.findByEmailIgnoreCase(autenticacao.getName()).orElseThrow().getId()).orElse(null);
         List<Relatorio> relatoriosSalvos = relatorioRepositorio.findAll();
 
         model.addAttribute("vigilantes", vigilantes);
+        model.addAttribute("vigilanteAutenticado", vigilanteAutenticado);
+        model.addAttribute("usuarioAutenticado", autenticacao.getName());
         model.addAttribute("relatoriosSalvos", relatoriosSalvos);
         model.addAttribute("titulo", "Painel de Controle do Fiscal — Plantão e Relatório");
         return "plantao-fiscal";
@@ -43,17 +68,15 @@ public class PlantaoController {
 
     @PostMapping("/plantao/salvar")
     public String salvarRelatorio(
-            @RequestParam("vigilanteId") UUID vigilanteId,
             @RequestParam("textoRelatorio") String textoRelatorio,
             @RequestParam("importancia") String importancia,
-            Model model) {
+            Model model,
+            Authentication autenticacao) {
 
         UUID orgId = UUID.fromString("a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"); // Organizacao Seed
 
-        Vigilante vigilante = vigilanteRepositorio.findById(vigilanteId).orElse(null);
-        if (vigilante == null && !vigilanteRepositorio.findAll().isEmpty()) {
-            vigilante = vigilanteRepositorio.findAll().get(0);
-        }
+        Vigilante vigilante = vigilanteRepositorio.findByUsuarioId(
+                usuarios.findByEmailIgnoreCase(autenticacao.getName()).orElseThrow().getId()).orElseThrow();
 
         // Criar Plantao
         Plantao plantao = new Plantao();

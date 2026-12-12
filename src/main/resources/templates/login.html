@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Entrar — Central de Relatórios</title>
+    <style>
+        body { margin:0; min-height:100vh; display:grid; place-items:center; background:#f4f6f9; font-family:Segoe UI,system-ui,sans-serif; color:#334155; }
+        .cartao { width:min(420px,calc(100% - 32px)); background:#fff; padding:28px; border-radius:14px; box-shadow:0 8px 28px #17365d22; }
+        h1 { margin-top:0; color:#17365d; font-size:22px; }
+        label { display:block; margin:16px 0 6px; font-weight:600; }
+        input { width:100%; padding:12px; box-sizing:border-box; border:1px solid #cbd5e1; border-radius:8px; font-size:16px; }
+        button { width:100%; margin-top:22px; padding:12px; border:0; border-radius:8px; color:#fff; background:#1456a0; font-size:16px; font-weight:700; cursor:pointer; }
+        .aviso { padding:10px; border-radius:8px; background:#fee2e2; color:#991b1b; }
+        .ajuda { color:#64748b; font-size:13px; }
+    </style>
+</head>
+<body>
+<main class="cartao">
+    <h1>Central de Relatórios</h1>
+    <p class="ajuda">Entre com sua matrícula ou e-mail institucional.</p>
+    <p class="aviso" th:if="${param.error}">Identificador ou senha inválidos.</p>
+    <p class="aviso" th:if="${param.logout}">Sessão encerrada.</p>
+    <form method="post" th:action="@{/login}">
+        <label for="username">Matrícula ou e-mail</label>
+        <input id="username" name="username" required autocomplete="username">
+        <label for="password">Senha</label>
+        <input id="password" name="password" type="password" required autocomplete="current-password">
+        <button type="submit">Entrar</button>
+    </form>
+</main>
+</body>
+</html>

@@ -306,14 +306,17 @@
         <h2 class="card-titulo">
             <span>📝</span> Novo Registro de Plantão e Ocorrência
         </h2>
-        <form th:action="@{/plantao/salvar}" method="post">
+        <form action="/plantao/salvar" method="post">
             <div class="grid-campos">
                 <div class="grupo-campo">
-                    <label for="vigilanteId">Fiscal / Vigilante Responsável:</label>
-                    <select id="vigilanteId" name="vigilanteId" required>
-                        <option th:each="v : ${vigilantes}" th:value="${v.id}" th:text="${v.nome + ' (Matrícula: ' + v.matricula + ')'}"></option>
-                    </select>
-                    <div class="campo-ajuda">Conforme escala oficial homologada no departamento.</div>
+                    <label>Fiscal autenticado:</label>
+                    <div class="campo-autenticado" th:if="${vigilanteAutenticado != null}">
+                        <strong th:text="${vigilanteAutenticado.nome}">Fiscal</strong>
+                        <span th:text="${'Matrícula: ' + vigilanteAutenticado.matricula}">Matrícula</span>
+                        <span th:if="${vigilanteAutenticado.descricaoUnidade != null}"
+                              th:text="${vigilanteAutenticado.descricaoUnidade}">Campus</span>
+                    </div>
+                    <div class="campo-ajuda">Identificado automaticamente pela matrícula autenticada.</div>
                 </div>
 
                 <div class="grupo-campo">
