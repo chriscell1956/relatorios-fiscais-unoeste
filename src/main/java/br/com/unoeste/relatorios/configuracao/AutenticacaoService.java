@@ -4,6 +4,7 @@ import br.com.unoeste.relatorios.entidade.Usuario;
 import br.com.unoeste.relatorios.entidade.Vigilante;
 import br.com.unoeste.relatorios.repositorio.UsuarioRepositorio;
 import br.com.unoeste.relatorios.repositorio.VigilanteRepositorio;
+import br.com.unoeste.relatorios.repositorio.VinculoUsuarioRepositorio;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -14,10 +15,12 @@ import org.springframework.stereotype.Service;
 public class AutenticacaoService implements UserDetailsService {
     private final UsuarioRepositorio usuarios;
     private final VigilanteRepositorio vigilantes;
+    private final VinculoUsuarioRepositorio vinculos;
 
-    public AutenticacaoService(UsuarioRepositorio usuarios, VigilanteRepositorio vigilantes) {
+    public AutenticacaoService(UsuarioRepositorio usuarios, VigilanteRepositorio vigilantes, VinculoUsuarioRepositorio vinculos) {
         this.usuarios = usuarios;
         this.vigilantes = vigilantes;
+        this.vinculos = vinculos;
     }
 
     @Override
@@ -28,9 +31,10 @@ public class AutenticacaoService implements UserDetailsService {
                     .flatMap(v -> usuarios.findById(v.getUsuarioId()))
                     .orElseThrow(() -> falha(identificador));
         if (!"ATIVO".equalsIgnoreCase(usuario.getSituacao())) throw falha(identificador);
+        String perfil = vinculos.findByUsuarioId(usuario.getId()).map(v -> v.getPerfil()).orElse("USUARIO");
         return User.withUsername(usuario.getEmail())
                 .password(usuario.getSenhaHash())
-                .roles("USUARIO")
+                .roles(perfil, "USUARIO")
                 .build();
     }
 
