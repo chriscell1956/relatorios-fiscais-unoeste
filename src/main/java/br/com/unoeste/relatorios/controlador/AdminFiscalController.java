@@ -35,6 +35,9 @@ public class AdminFiscalController {
         return "admin-fiscais";
     }
 
+    @GetMapping("/supervisor")
+    public String telaSupervisor() { return "admin-supervisor"; }
+
     @PostMapping
     public String criar(@RequestParam String nome, @RequestParam String email,
                         @RequestParam String matricula, @RequestParam String senha,
@@ -52,5 +55,18 @@ public class AdminFiscalController {
         Vigilante fiscal = new Vigilante(); fiscal.setId(UUID.randomUUID()); fiscal.setOrganizacaoId(ORGANIZACAO); fiscal.setUsuarioId(usuarioId);
         fiscal.setMatricula(matricula); fiscal.setNome(nome); fiscal.setSituacao("ATIVO"); fiscal.setCriadoEm(agora); vigilantes.save(fiscal);
         model.addAttribute("sucesso", "Fiscal cadastrado. Entregue a senha temporária com segurança."); return lista(model);
+    }
+
+    @PostMapping("/supervisores")
+    public String criarSupervisor(@RequestParam String nome, @RequestParam String email,
+                                  @RequestParam String senha, Model model) {
+        if (senha.length() < 8) { model.addAttribute("erro", "A senha temporária deve ter pelo menos 8 caracteres."); return lista(model); }
+        if (usuarios.findByEmailIgnoreCase(email).isPresent()) { model.addAttribute("erro", "Este e-mail já está cadastrado."); return lista(model); }
+        OffsetDateTime agora = OffsetDateTime.now(); UUID usuarioId = UUID.randomUUID();
+        Usuario usuario = new Usuario(); usuario.setId(usuarioId); usuario.setNome(nome); usuario.setEmail(email);
+        usuario.setSenhaHash(encoder.encode(senha)); usuario.setSituacao("ATIVO"); usuario.setCriadoEm(agora); usuarios.save(usuario);
+        VinculoUsuario vinculo = new VinculoUsuario(); vinculo.setId(UUID.randomUUID()); vinculo.setOrganizacaoId(ORGANIZACAO);
+        vinculo.setUsuarioId(usuarioId); vinculo.setPerfil("SUPERVISOR"); vinculo.setSituacao("ATIVO"); vinculo.setCriadoEm(agora); vinculos.save(vinculo);
+        model.addAttribute("sucesso", "Supervisor cadastrado. Faça o primeiro acesso e altere a senha."); return lista(model);
     }
 }
