@@ -11,6 +11,7 @@ import br.com.unoeste.relatorios.repositorio.UsuarioRepositorio;
 import br.com.unoeste.relatorios.entidade.Unidade;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -67,6 +68,7 @@ public class PlantaoController {
     }
 
     @PostMapping("/plantao/salvar")
+    @PreAuthorize("hasRole('FISCAL')")
     public String salvarRelatorio(
             @RequestParam("textoRelatorio") String textoRelatorio,
             @RequestParam("importancia") String importancia,

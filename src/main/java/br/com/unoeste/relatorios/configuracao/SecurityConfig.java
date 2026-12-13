@@ -12,6 +12,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 @EnableMethodSecurity
 public class SecurityConfig
 {
+    private final RedirecionamentoLoginSucesso redirecionamentoLoginSucesso;
+    public SecurityConfig(RedirecionamentoLoginSucesso redirecionamentoLoginSucesso) { this.redirecionamentoLoginSucesso = redirecionamentoLoginSucesso; }
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -30,7 +32,7 @@ public class SecurityConfig
             .headers(headers -> headers.frameOptions(frame -> frame.disable()))
             .formLogin(form -> form
                 .loginPage("/login")
-                .defaultSuccessUrl("/plantao", true)
+                .successHandler(redirecionamentoLoginSucesso)
                 .permitAll())
             .logout(logout -> logout.permitAll());
 
