@@ -6,6 +6,7 @@ import br.com.unoeste.relatorios.entidade.VinculoUsuario;
 import br.com.unoeste.relatorios.repositorio.UsuarioRepositorio;
 import br.com.unoeste.relatorios.repositorio.VigilanteRepositorio;
 import br.com.unoeste.relatorios.repositorio.VinculoUsuarioRepositorio;
+import br.com.unoeste.relatorios.repositorio.EquipeRepositorio;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
@@ -23,15 +24,17 @@ public class AdminFiscalController {
     private final VigilanteRepositorio vigilantes;
     private final VinculoUsuarioRepositorio vinculos;
     private final PasswordEncoder encoder;
+    private final EquipeRepositorio equipes;
 
     public AdminFiscalController(UsuarioRepositorio usuarios, VigilanteRepositorio vigilantes,
-                                 VinculoUsuarioRepositorio vinculos, PasswordEncoder encoder) {
-        this.usuarios = usuarios; this.vigilantes = vigilantes; this.vinculos = vinculos; this.encoder = encoder;
+                                 VinculoUsuarioRepositorio vinculos, PasswordEncoder encoder, EquipeRepositorio equipes) {
+        this.usuarios = usuarios; this.vigilantes = vigilantes; this.vinculos = vinculos; this.encoder = encoder; this.equipes = equipes;
     }
 
     @GetMapping
     public String lista(Model model) {
         model.addAttribute("fiscais", vigilantes.findAll());
+        model.addAttribute("equipes", equipes.findAll());
         return "admin-fiscais";
     }
 
@@ -41,6 +44,7 @@ public class AdminFiscalController {
     @PostMapping
     public String criar(@RequestParam String nome, @RequestParam String email,
                         @RequestParam String matricula, @RequestParam String senha,
+                        @RequestParam(required = false) UUID equipeId,
                         Model model) {
         if (senha.length() < 8) { model.addAttribute("erro", "A senha temporária deve ter pelo menos 8 caracteres."); return lista(model); }
         if (usuarios.findByEmailIgnoreCase(email).isPresent() || vigilantes.findByMatricula(matricula).isPresent()) {
@@ -54,6 +58,7 @@ public class AdminFiscalController {
         vinculo.setUsuarioId(usuarioId); vinculo.setPerfil("FISCAL"); vinculo.setSituacao("ATIVO"); vinculo.setCriadoEm(agora); vinculos.save(vinculo);
         Vigilante fiscal = new Vigilante(); fiscal.setId(UUID.randomUUID()); fiscal.setOrganizacaoId(ORGANIZACAO); fiscal.setUsuarioId(usuarioId);
         fiscal.setMatricula(matricula); fiscal.setNome(nome); fiscal.setSituacao("ATIVO"); fiscal.setCriadoEm(agora); vigilantes.save(fiscal);
+        fiscal.setEquipeId(equipeId); vigilantes.save(fiscal);
         model.addAttribute("sucesso", "Fiscal cadastrado. Entregue a senha temporária com segurança."); return lista(model);
     }
 
