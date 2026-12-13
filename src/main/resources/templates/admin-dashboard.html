@@ -1,1 +1,18 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Painel administrativo</title></head><body><main><h1>Central de Relatórios Fiscais — Segurança Unoeste</h1><p>Visão geral do supervisor</p><section><p>Relatórios: <strong th:text="${totalRelatorios}">0</strong></p><p>Pendentes de leitura: <strong th:text="${pendentesLeitura}">0</strong></p><p>Tratativas abertas: <strong th:text="${tratativasAbertas}">0</strong></p></section><nav><a href="/admin/fiscais">Fiscais e equipes</a> · <a href="/admin/fiscais/supervisor">Supervisores</a> · <a href="/plantao">Plantão</a> · <a href="/senha">Alterar senha</a></nav></main></body></html>
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Painel do supervisor</title>
+<style>body{font-family:Segoe UI,Arial,sans-serif;background:#f4f6f9;color:#243447;margin:0;padding:28px}.painel{max-width:1050px;margin:auto}h1{color:#17365d}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:24px 0}.card{background:#fff;border-radius:10px;padding:18px;box-shadow:0 2px 8px #0001}.card strong{display:block;font-size:30px;color:#1456a0}.card small{color:#64748b}nav{background:#17365d;padding:14px;border-radius:8px}nav a{color:white;margin-right:18px;text-decoration:none}p.aviso{background:#fff3cd;padding:12px;border-radius:8px}</style></head>
+<body><main class="painel">
+<h1>Central de Relatórios Fiscais</h1><p>Visão operacional do supervisor</p>
+<section class="cards">
+<div class="card"><strong th:text="${totalRelatorios}">0</strong><small>Relatórios recebidos</small></div>
+<div class="card"><strong th:text="${pendentesLeitura}">0</strong><small>Pendentes de leitura</small></div>
+<div class="card"><strong th:text="${relatoriosLidos}">0</strong><small>Relatórios lidos</small></div>
+<div class="card"><strong th:text="${relatoriosUrgentes}">0</strong><small>Urgentes</small></div>
+<div class="card"><strong th:text="${tratativasAbertas}">0</strong><small>Tratativas em aberto</small></div>
+<div class="card"><strong th:text="${tratativasAguardandoValidacao}">0</strong><small>Aguardando validação</small></div>
+<div class="card"><strong th:text="${tratativasValidadas}">0</strong><small>Tratativas validadas</small></div>
+</section>
+<p class="aviso" th:if="${tratativasAguardandoValidacao > 0}">Há tratativas concluídas pelos fiscais aguardando sua validação.</p>
+<nav><a href="/admin/relatorios">Relatórios</a><a href="/admin/tratativas">Tratativas</a><a href="/admin/fiscais">Fiscais e equipes</a><a href="/admin/fiscais/supervisor">Supervisores</a><a href="/senha">Alterar senha</a><a href="/logout">Sair</a></nav>
+</main></body></html>

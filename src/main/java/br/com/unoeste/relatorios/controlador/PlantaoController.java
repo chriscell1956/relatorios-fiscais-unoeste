@@ -9,6 +9,9 @@ import br.com.unoeste.relatorios.repositorio.VigilanteRepositorio;
 import br.com.unoeste.relatorios.repositorio.UnidadeRepositorio;
 import br.com.unoeste.relatorios.repositorio.UsuarioRepositorio;
 import br.com.unoeste.relatorios.entidade.Unidade;
+import br.com.unoeste.relatorios.entidade.Tratativa;
+import br.com.unoeste.relatorios.repositorio.TratativaRepositorio;
+import br.com.unoeste.relatorios.repositorio.MensagemTratativaRepositorio;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -44,7 +47,14 @@ public class PlantaoController {
     @Autowired
     private RelatorioRepositorio relatorioRepositorio;
 
+    @Autowired
+    private TratativaRepositorio tratativaRepositorio;
+
+    @Autowired
+    private MensagemTratativaRepositorio mensagemTratativaRepositorio;
+
     @GetMapping("/plantao")
+    @PreAuthorize("hasRole('FISCAL')")
     public String painelPlantao(Model model, Authentication autenticacao) {
         List<Vigilante> vigilantes = vigilanteRepositorio.findAll();
         Map<UUID, Unidade> unidades = unidadeRepositorio.findAll().stream()
@@ -55,14 +65,22 @@ public class PlantaoController {
                 v.setDescricaoUnidade(unidade.getNome() + " — " + unidade.getCidade() + "/" + unidade.getEstado());
             }
         });
-        Vigilante vigilanteAutenticado = vigilanteRepositorio.findByUsuarioId(
-                usuarios.findByEmailIgnoreCase(autenticacao.getName()).orElseThrow().getId()).orElse(null);
-        List<Relatorio> relatoriosSalvos = relatorioRepositorio.findAll();
+        UUID usuarioId = usuarios.findByEmailIgnoreCase(autenticacao.getName()).orElseThrow().getId();
+        Vigilante vigilanteAutenticado = vigilanteRepositorio.findByUsuarioId(usuarioId).orElseThrow();
+        List<Relatorio> relatoriosSalvos = relatorioRepositorio.findByFiscalIdOrderByDataRelatorioDesc(vigilanteAutenticado.getId());
+        List<UUID> relatorioIds = relatoriosSalvos.stream().map(Relatorio::getId).toList();
+        List<Tratativa> tratativasFiscais = relatorioIds.isEmpty()
+                ? List.of() : tratativaRepositorio.findByRelatorioIdInOrderByCriadaEmDesc(relatorioIds);
+        List<UUID> tratativaIds = tratativasFiscais.stream().map(Tratativa::getId).toList();
 
         model.addAttribute("vigilantes", vigilantes);
         model.addAttribute("vigilanteAutenticado", vigilanteAutenticado);
         model.addAttribute("usuarioAutenticado", autenticacao.getName());
         model.addAttribute("relatoriosSalvos", relatoriosSalvos);
+        model.addAttribute("tratativasFiscais", tratativasFiscais);
+        model.addAttribute("mensagensPorTratativaFiscal", tratativaIds.isEmpty() ? Map.of()
+                : mensagemTratativaRepositorio.findByTratativaIdInOrderByCriadaEmAsc(tratativaIds).stream()
+                    .collect(Collectors.groupingBy(m -> m.getTratativaId())));
         model.addAttribute("titulo", "Painel de Controle do Fiscal — Plantão e Relatório");
         return "plantao-fiscal";
     }
@@ -98,7 +116,6 @@ public class PlantaoController {
         relatorio.setPlantaoId(plantao.getId());
         relatorio.setFiscalId(plantao.getFiscalId());
         relatorio.setDataRelatorio(LocalDate.now());
-        dataRelatorioSet: // label dummy
         relatorio.setDataOcorrencia(OffsetDateTime.now());
         relatorio.setTextoRelatorio(textoRelatorio);
         relatorio.setImportancia(importancia);

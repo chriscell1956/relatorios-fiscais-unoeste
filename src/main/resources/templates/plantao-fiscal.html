@@ -377,6 +377,35 @@
         </div>
     </section>
 
+    <!-- Card 3: Tratativas atribuídas ao fiscal -->
+    <section class="card">
+        <h2 class="card-titulo"><span>💬</span> Tratativas dos meus relatórios</h2>
+        <div th:if="${#lists.isEmpty(tratativasFiscais)}" class="vazio-aviso">
+            Nenhuma tratativa atribuída aos seus relatórios.
+        </div>
+        <article th:each="t : ${tratativasFiscais}" style="border:1px solid var(--cinza-borda);border-radius:8px;padding:16px;margin:12px 0;background:#fff">
+            <p><strong th:text="${t.descricao}">Descrição da tratativa</strong></p>
+            <p class="campo-ajuda">Importância: <span th:text="${t.importancia}">MEDIA</span> · Situação: <span class="badge badge-situacao" th:text="${t.situacao}">ABERTA</span></p>
+            <p style="word-break:break-word"><strong>Trecho do relatório:</strong> <span th:text="${t.trechoSelecionado}">Trecho</span></p>
+            <div th:if="${mensagensPorTratativaFiscal[t.id] != null and !#lists.isEmpty(mensagensPorTratativaFiscal[t.id])}" style="background:var(--azul-claro);padding:10px;border-radius:6px;margin:10px 0">
+                <strong>Histórico da conversa</strong>
+                <p th:each="m : ${mensagensPorTratativaFiscal[t.id]}" style="margin:7px 0;border-top:1px solid #bfdbfe;padding-top:6px"><span th:text="${m.mensagem}">Mensagem</span> <small class="campo-ajuda" th:text="${m.criadaEm}"></small></p>
+            </div>
+            <form th:if="${t.situacao != 'AGUARDANDO_VALIDACAO' and t.situacao != 'VALIDADA'}" method="post" th:action="@{/tratativas/{id}/responder(id=${t.id})}">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <label th:for="${'resposta-' + t.id}">Resposta ou atualização</label>
+                <textarea th:id="${'resposta-' + t.id}" name="resposta" maxlength="10000" required placeholder="Descreva o que foi verificado ou corrigido"></textarea>
+                <button type="submit" class="btn-primario">Enviar resposta</button>
+            </form>
+            <form th:if="${t.situacao == 'EM_ANDAMENTO'}" method="post" th:action="@{/tratativas/{id}/concluir(id=${t.id})}" style="margin-top:8px">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <button type="submit" class="btn-primario">Enviar para validação do supervisor</button>
+            </form>
+            <p th:if="${t.situacao == 'AGUARDANDO_VALIDACAO'}" class="campo-ajuda">Sua tratativa foi enviada e aguarda a validação do supervisor.</p>
+            <p th:if="${t.situacao == 'VALIDADA'}" class="campo-ajuda">Tratativa validada pelo supervisor.</p>
+        </article>
+    </section>
+
     <footer class="rodape">
         <p>Departamento de Segurança Unoeste — <a href="/">Página Inicial</a></p>
     </footer>
