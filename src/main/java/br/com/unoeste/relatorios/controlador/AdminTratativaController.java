@@ -71,4 +71,48 @@ public class AdminTratativaController {
         t.setCriadaEm(OffsetDateTime.now()); tratativas.save(t);
         return "redirect:/admin/tratativas?criada=true";
     }
+
+    @PostMapping("/admin/tratativas/marcar")
+    public String marcarTrecho(@RequestParam UUID relatorioId, @RequestParam String trechoSelecionado,
+                               Authentication auth) {
+        if (trechoSelecionado == null || trechoSelecionado.isBlank() || trechoSelecionado.length() > 10000) {
+            return "redirect:/admin/relatorios?erro=trecho";
+        }
+        var relatorio = relatorios.findById(relatorioId).orElse(null);
+        if (relatorio == null) return "redirect:/admin/relatorios?erro=relatorio";
+        var fiscal = vigilantes.findById(relatorio.getFiscalId()).orElse(null);
+        if (fiscal == null || fiscal.getUsuarioId() == null) return "redirect:/admin/relatorios?erro=fiscal";
+        var autor = usuarios.findByEmailIgnoreCase(auth.getName()).orElseThrow().getId();
+        Tratativa t = new Tratativa();
+        t.setId(UUID.randomUUID());
+        t.setOrganizacaoId(relatorio.getOrganizacaoId());
+        t.setRelatorioId(relatorioId);
+        t.setCriadoPorUsuarioId(autor);
+        t.setResponsavelUsuarioId(fiscal.getUsuarioId());
+        t.setTrechoSelecionado(trechoSelecionado.trim());
+        t.setDescricao("Aguardando detalhamento da tratativa");
+        t.setImportancia("MEDIA");
+        t.setSituacao("ABERTA");
+        t.setCriadaEm(OffsetDateTime.now());
+        tratativas.save(t);
+        return "redirect:/admin/tratativas?marcada=true";
+    }
+
+    @PostMapping("/admin/tratativas/{id}/detalhar")
+    public String detalhar(@PathVariable UUID id, @RequestParam String descricao,
+                           @RequestParam(defaultValue = "MEDIA") String importancia) {
+        if (descricao == null || descricao.isBlank() || descricao.length() > 5000
+                || !java.util.Set.of("BAIXA", "MEDIA", "ALTA", "CRITICA").contains(importancia)) {
+            return "redirect:/admin/tratativas?erro=detalhamento";
+        }
+        tratativas.findById(id).ifPresent(t -> {
+            if (!"VALIDADA".equals(t.getSituacao())) {
+                t.setDescricao(descricao.trim());
+                t.setImportancia(importancia);
+                t.setAtualizadaEm(OffsetDateTime.now());
+                tratativas.save(t);
+            }
+        });
+        return "redirect:/admin/tratativas?detalhada=true";
+    }
 }
