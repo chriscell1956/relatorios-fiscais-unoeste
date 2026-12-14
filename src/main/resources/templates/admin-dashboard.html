@@ -15,4 +15,5 @@
 </section>
 <p class="aviso" th:if="${tratativasAguardandoValidacao > 0}">Há tratativas concluídas pelos fiscais aguardando sua validação.</p>
 <nav><a href="/admin/relatorios">Relatórios</a><a href="/admin/tratativas">Tratativas</a><a href="/admin/fiscais">Fiscais e equipes</a><a href="/admin/fiscais/supervisor">Supervisores</a><a href="/senha">Alterar senha</a><a href="/logout">Sair</a></nav>
+<form method="post" action="/admin/dados-exemplo" style="margin-top:18px"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><button type="submit">Carregar 4 relatórios de demonstração</button><small> Usa os fiscais 76154 e 92335 e não duplica dados.</small></form>
 </main></body></html>
