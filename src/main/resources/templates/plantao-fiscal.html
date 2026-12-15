@@ -307,6 +307,7 @@
             <span>📝</span> Novo Registro de Plantão e Ocorrência
         </h2>
         <form action="/plantao/salvar" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
             <div class="grid-campos">
                 <div class="grupo-campo">
                     <label>Fiscal autenticado:</label>
