@@ -67,7 +67,7 @@ public class PlantaoController {
         });
         UUID usuarioId = usuarios.findByEmailIgnoreCase(autenticacao.getName()).orElseThrow().getId();
         Vigilante vigilanteAutenticado = vigilanteRepositorio.findByUsuarioId(usuarioId).orElseThrow();
-        List<Relatorio> relatoriosSalvos = relatorioRepositorio.findByFiscalIdOrderByDataRelatorioDesc(vigilanteAutenticado.getId());
+        List<Relatorio> relatoriosSalvos = relatorioRepositorio.findByFiscalIdOrderByDataOcorrenciaDescCriadoEmDesc(vigilanteAutenticado.getId());
         List<UUID> relatorioIds = relatoriosSalvos.stream().map(Relatorio::getId).toList();
         List<Tratativa> tratativasFiscais = relatorioIds.isEmpty()
                 ? List.of() : tratativaRepositorio.findByRelatorioIdInOrderByCriadaEmDesc(relatorioIds);

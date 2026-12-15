@@ -8,5 +8,5 @@ import java.util.UUID;
 
 @Repository
 public interface RelatorioRepositorio extends JpaRepository<Relatorio, UUID> {
-    List<Relatorio> findByFiscalIdOrderByDataRelatorioDesc(UUID fiscalId);
+    List<Relatorio> findByFiscalIdOrderByDataOcorrenciaDescCriadoEmDesc(UUID fiscalId);
 }

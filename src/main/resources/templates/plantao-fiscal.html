@@ -355,6 +355,7 @@
                 <thead>
                     <tr>
                         <th>Data</th>
+                        <th>Horário</th>
                         <th>Importância</th>
                         <th>Situação</th>
                         <th>Descrição da Ocorrência</th>
@@ -363,6 +364,7 @@
                 <tbody>
                     <tr th:each="r : ${relatoriosSalvos}">
                         <td style="font-weight: 600; white-space: nowrap;" th:text="${#temporals.format(r.dataRelatorio, 'dd/MM/yyyy')}">05/12/2026</td>
+                        <td style="font-weight: 600; white-space: nowrap;" th:text="${r.dataOcorrencia != null ? #temporals.format(r.dataOcorrencia, 'HH:mm') : '--:--'}">14:30</td>
                         <td>
                             <span th:if="${r.importancia == 'NORMAL'}" class="badge badge-normal">Normal</span>
                             <span th:if="${r.importancia == 'ATENCAO'}" class="badge badge-atencao">Atenção</span>
