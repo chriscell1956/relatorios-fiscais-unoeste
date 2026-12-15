@@ -77,6 +77,8 @@ public class PlantaoController {
         model.addAttribute("vigilanteAutenticado", vigilanteAutenticado);
         model.addAttribute("usuarioAutenticado", autenticacao.getName());
         model.addAttribute("relatoriosSalvos", relatoriosSalvos);
+        model.addAttribute("relatoriosPorId", relatoriosSalvos.stream()
+                .collect(Collectors.toMap(Relatorio::getId, Function.identity())));
         model.addAttribute("tratativasFiscais", tratativasFiscais);
         model.addAttribute("mensagensPorTratativaFiscal", tratativaIds.isEmpty() ? Map.of()
                 : mensagemTratativaRepositorio.findByTratativaIdInOrderByCriadaEmAsc(tratativaIds).stream()

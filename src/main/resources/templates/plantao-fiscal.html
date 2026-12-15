@@ -387,9 +387,16 @@
             Nenhuma tratativa atribuída aos seus relatórios.
         </div>
         <article th:each="t : ${tratativasFiscais}" style="border:1px solid var(--cinza-borda);border-radius:8px;padding:16px;margin:12px 0;background:#fff">
-            <p><strong th:text="${t.descricao}">Descrição da tratativa</strong></p>
-            <p class="campo-ajuda">Importância: <span th:text="${t.importancia}">MEDIA</span> · Situação: <span class="badge badge-situacao" th:text="${t.situacao}">ABERTA</span></p>
-            <p style="word-break:break-word"><strong>Trecho do relatório:</strong> <span th:text="${t.trechoSelecionado}">Trecho</span></p>
+            <p class="campo-ajuda" style="margin:0 0 6px">
+                <strong th:if="${relatoriosPorId[t.relatorioId] != null}"
+                        th:text="${'Relatório do plantão de ' + #temporals.format(relatoriosPorId[t.relatorioId].dataRelatorio, 'dd/MM/yyyy')}">Relatório do plantão de 10/12/2026</strong>
+                <span th:if="${relatoriosPorId[t.relatorioId] == null}">Relatório do plantão</span>
+            </p>
+            <details>
+                <summary style="cursor:pointer;font-weight:600" th:text="${t.descricao}">Resumo da tratativa</summary>
+                <p class="campo-ajuda">Importância: <span th:text="${t.importancia}">MEDIA</span> · Situação: <span class="badge badge-situacao" th:text="${t.situacao}">ABERTA</span></p>
+                <p style="word-break:break-word"><strong>Trecho do relatório:</strong> <span th:text="${t.trechoSelecionado}">Trecho</span></p>
+            </details>
             <div th:if="${mensagensPorTratativaFiscal[t.id] != null and !#lists.isEmpty(mensagensPorTratativaFiscal[t.id])}" style="background:var(--azul-claro);padding:10px;border-radius:6px;margin:10px 0">
                 <strong>Histórico da conversa</strong>
                 <p th:each="m : ${mensagensPorTratativaFiscal[t.id]}" style="margin:7px 0;border-top:1px solid #bfdbfe;padding-top:6px"><span th:text="${m.mensagem}">Mensagem</span> <small class="campo-ajuda" th:text="${m.criadaEm}"></small></p>
