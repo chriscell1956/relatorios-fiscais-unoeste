@@ -23,6 +23,8 @@ import org.springframework.security.core.Authentication;
 
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.UUID;
 import java.util.Map;
@@ -31,6 +33,9 @@ import java.util.stream.Collectors;
 
 @Controller
 public class PlantaoController {
+
+    private static final ZoneId ZONA_BRASILIA = ZoneId.of("America/Sao_Paulo");
+    private static final DateTimeFormatter FORMATO_HORA = DateTimeFormatter.ofPattern("HH:mm");
 
     @Autowired
     private VigilanteRepositorio vigilanteRepositorio;
@@ -77,6 +82,10 @@ public class PlantaoController {
         model.addAttribute("vigilanteAutenticado", vigilanteAutenticado);
         model.addAttribute("usuarioAutenticado", autenticacao.getName());
         model.addAttribute("relatoriosSalvos", relatoriosSalvos);
+        model.addAttribute("horariosRelatorios", relatoriosSalvos.stream()
+                .collect(Collectors.toMap(Relatorio::getId, r -> r.getDataOcorrencia() == null
+                        ? "--:--"
+                        : r.getDataOcorrencia().atZoneSameInstant(ZONA_BRASILIA).format(FORMATO_HORA))));
         model.addAttribute("relatoriosPorId", relatoriosSalvos.stream()
                 .collect(Collectors.toMap(Relatorio::getId, Function.identity())));
         model.addAttribute("tratativasFiscais", tratativasFiscais);
@@ -106,9 +115,10 @@ public class PlantaoController {
         plantao.setOrganizacaoId(orgId);
         plantao.setFiscalId(vigilante != null ? vigilante.getId() : UUID.randomUUID());
         plantao.setUnidadeId(vigilante != null ? vigilante.getUnidadeId() : null);
-        plantao.setInicioEm(OffsetDateTime.now());
+        OffsetDateTime agora = OffsetDateTime.now(ZONA_BRASILIA);
+        plantao.setInicioEm(agora);
         plantao.setSituacao("EM_ANDAMENTO");
-        plantao.setCriadoEm(OffsetDateTime.now());
+        plantao.setCriadoEm(agora);
         plantaoRepositorio.save(plantao);
 
         // Criar Relatorio
@@ -117,12 +127,12 @@ public class PlantaoController {
         relatorio.setOrganizacaoId(orgId);
         relatorio.setPlantaoId(plantao.getId());
         relatorio.setFiscalId(plantao.getFiscalId());
-        relatorio.setDataRelatorio(LocalDate.now());
-        relatorio.setDataOcorrencia(OffsetDateTime.now());
+        relatorio.setDataRelatorio(LocalDate.now(ZONA_BRASILIA));
+        relatorio.setDataOcorrencia(agora);
         relatorio.setTextoRelatorio(textoRelatorio);
         relatorio.setImportancia(importancia);
         relatorio.setSituacao("EM_EDICAO");
-        relatorio.setCriadoEm(OffsetDateTime.now());
+        relatorio.setCriadoEm(agora);
         relatorioRepositorio.save(relatorio);
 
         return "redirect:/plantao?sucesso=true";
