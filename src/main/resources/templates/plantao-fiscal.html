@@ -300,6 +300,9 @@
     <div th:if="${param.sucesso}" class="alerta-sucesso">
         ✓ Ocorrência/Relatório registrado e persistido com sucesso no banco de dados!
     </div>
+    <div th:if="${param.editado}" class="alerta-sucesso">✓ Rascunho atualizado.</div>
+    <div th:if="${param.excluido}" class="alerta-sucesso">✓ Rascunho retirado da sua lista. O registro técnico foi mantido no histórico.</div>
+    <div th:if="${param.dispensada}" class="alerta-sucesso">✓ Tratativa dispensada. O histórico da conversa foi preservado.</div>
 
     <!-- Card 1: Registro do Relatorio -->
     <section class="card">
@@ -359,6 +362,7 @@
                         <th>Importância</th>
                         <th>Situação</th>
                         <th>Descrição da Ocorrência</th>
+                        <th>Ações</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -374,6 +378,26 @@
                             <span class="badge badge-situacao" th:text="${r.situacao}">EM_EDICAO</span>
                         </td>
                         <td style="word-break: break-word;" th:text="${r.textoRelatorio}">Descrição detalhada...</td>
+                        <td th:if="${r.situacao == 'EM_EDICAO'}">
+                            <details>
+                                <summary style="cursor:pointer;color:#1456a0;font-weight:600">Editar ou retirar este rascunho</summary>
+                                <form method="post" th:action="@{/plantao/relatorios/{id}/editar(id=${r.id})}" style="margin-top:10px">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                    <textarea name="textoRelatorio" maxlength="10000" required th:text="${r.textoRelatorio}"></textarea>
+                                    <select name="importancia">
+                                        <option value="NORMAL" th:selected="${r.importancia == 'NORMAL'}">Normal</option>
+                                        <option value="ATENCAO" th:selected="${r.importancia == 'ATENCAO'}">Atenção</option>
+                                        <option value="URGENTE" th:selected="${r.importancia == 'URGENTE'}">Urgente</option>
+                                    </select>
+                                    <button type="submit" class="btn-primario">Salvar edição</button>
+                                </form>
+                                <form method="post" th:action="@{/plantao/relatorios/{id}/excluir(id=${r.id})}" style="margin-top:8px" onsubmit="return confirm('Retirar este rascunho da lista? O histórico técnico será preservado.');">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                    <button type="submit" class="btn-secundario">Retirar rascunho</button>
+                                </form>
+                            </details>
+                        </td>
+                        <td th:unless="${r.situacao == 'EM_EDICAO'}">—</td>
                     </tr>
                 </tbody>
             </table>
@@ -411,6 +435,11 @@
                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                 <button type="submit" class="btn-primario">Enviar para validação do supervisor</button>
             </form>
+            <form th:if="${t.situacao != 'VALIDADA' and t.situacao != 'DISPENSADA'}" method="post" th:action="@{/tratativas/{id}/dispensar(id=${t.id})}" style="margin-top:8px" onsubmit="return confirm('Dispensar esta tratativa sem apagar o histórico?');">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <button type="submit" class="btn-secundario">Dispensar tratativa</button>
+            </form>
+            <p th:if="${t.situacao == 'DISPENSADA'}" class="campo-ajuda">Tratativa dispensada; histórico preservado.</p>
             <p th:if="${t.situacao == 'AGUARDANDO_VALIDACAO'}" class="campo-ajuda">Sua tratativa foi enviada e aguarda a validação do supervisor.</p>
             <p th:if="${t.situacao == 'VALIDADA'}" class="campo-ajuda">Tratativa validada pelo supervisor.</p>
         </article>

@@ -18,6 +18,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.security.core.Authentication;
 
@@ -72,7 +73,8 @@ public class PlantaoController {
         });
         UUID usuarioId = usuarios.findByEmailIgnoreCase(autenticacao.getName()).orElseThrow().getId();
         Vigilante vigilanteAutenticado = vigilanteRepositorio.findByUsuarioId(usuarioId).orElseThrow();
-        List<Relatorio> relatoriosSalvos = relatorioRepositorio.findByFiscalIdOrderByDataOcorrenciaDescCriadoEmDesc(vigilanteAutenticado.getId());
+        List<Relatorio> relatoriosSalvos = relatorioRepositorio
+                .findByFiscalIdAndSituacaoNotOrderByDataOcorrenciaDescCriadoEmDesc(vigilanteAutenticado.getId(), "CANCELADO");
         List<UUID> relatorioIds = relatoriosSalvos.stream().map(Relatorio::getId).toList();
         List<Tratativa> tratativasFiscais = relatorioIds.isEmpty()
                 ? List.of() : tratativaRepositorio.findByRelatorioIdInOrderByCriadaEmDesc(relatorioIds);
@@ -109,17 +111,27 @@ public class PlantaoController {
         Vigilante vigilante = vigilanteRepositorio.findByUsuarioId(
                 usuarios.findByEmailIgnoreCase(autenticacao.getName()).orElseThrow().getId()).orElseThrow();
 
-        // Criar Plantao
-        Plantao plantao = new Plantao();
-        plantao.setId(UUID.randomUUID());
-        plantao.setOrganizacaoId(orgId);
-        plantao.setFiscalId(vigilante != null ? vigilante.getId() : UUID.randomUUID());
-        plantao.setUnidadeId(vigilante != null ? vigilante.getUnidadeId() : null);
         OffsetDateTime agora = OffsetDateTime.now(ZONA_BRASILIA);
-        plantao.setInicioEm(agora);
-        plantao.setSituacao("EM_ANDAMENTO");
-        plantao.setCriadoEm(agora);
-        plantaoRepositorio.save(plantao);
+        UUID fiscalId = vigilante.getId();
+        Plantao plantao = plantaoRepositorio
+                .findFirstByFiscalIdAndSituacaoOrderByInicioEmDesc(fiscalId, "EM_ANDAMENTO")
+                .orElse(null);
+        if (plantao == null || plantao.getInicioEm() == null || agora.isAfter(plantao.getInicioEm().plusHours(12))) {
+            if (plantao != null && "EM_ANDAMENTO".equals(plantao.getSituacao())) {
+                plantao.setSituacao("ENCERRADO");
+                plantao.setFimEm(plantao.getInicioEm().plusHours(12));
+                plantaoRepositorio.save(plantao);
+            }
+            plantao = new Plantao();
+            plantao.setId(UUID.randomUUID());
+            plantao.setOrganizacaoId(orgId);
+            plantao.setFiscalId(fiscalId);
+            plantao.setUnidadeId(vigilante.getUnidadeId());
+            plantao.setInicioEm(agora);
+            plantao.setSituacao("EM_ANDAMENTO");
+            plantao.setCriadoEm(agora);
+            plantaoRepositorio.save(plantao);
+        }
 
         // Criar Relatorio
         Relatorio relatorio = new Relatorio();
@@ -136,5 +148,48 @@ public class PlantaoController {
         relatorioRepositorio.save(relatorio);
 
         return "redirect:/plantao?sucesso=true";
+    }
+
+    @PostMapping("/plantao/relatorios/{id}/editar")
+    @PreAuthorize("hasRole('FISCAL')")
+    public String editarRelatorio(@PathVariable UUID id,
+                                  @RequestParam("textoRelatorio") String textoRelatorio,
+                                  @RequestParam("importancia") String importancia,
+                                  Authentication autenticacao) {
+        if (textoRelatorio == null || textoRelatorio.isBlank() || textoRelatorio.length() > 10000) {
+            return "redirect:/plantao?erro=texto-invalido";
+        }
+        UUID usuarioId = usuarios.findByEmailIgnoreCase(autenticacao.getName()).orElseThrow().getId();
+        UUID fiscalId = vigilanteRepositorio.findByUsuarioId(usuarioId).orElseThrow().getId();
+        Relatorio relatorio = relatorioRepositorio.findById(id).orElse(null);
+        if (relatorio == null || !relatorio.getFiscalId().equals(fiscalId)) {
+            return "redirect:/plantao?erro=permissao";
+        }
+        if (!"EM_EDICAO".equals(relatorio.getSituacao())) {
+            return "redirect:/plantao?erro=nao-editavel";
+        }
+        relatorio.setTextoRelatorio(textoRelatorio.trim());
+        relatorio.setImportancia(importancia);
+        relatorio.setAtualizadoEm(OffsetDateTime.now(ZONA_BRASILIA));
+        relatorioRepositorio.save(relatorio);
+        return "redirect:/plantao?editado=true";
+    }
+
+    @PostMapping("/plantao/relatorios/{id}/excluir")
+    @PreAuthorize("hasRole('FISCAL')")
+    public String excluirRascunho(@PathVariable UUID id, Authentication autenticacao) {
+        UUID usuarioId = usuarios.findByEmailIgnoreCase(autenticacao.getName()).orElseThrow().getId();
+        UUID fiscalId = vigilanteRepositorio.findByUsuarioId(usuarioId).orElseThrow().getId();
+        Relatorio relatorio = relatorioRepositorio.findById(id).orElse(null);
+        if (relatorio == null || !relatorio.getFiscalId().equals(fiscalId)) {
+            return "redirect:/plantao?erro=permissao";
+        }
+        if (!"EM_EDICAO".equals(relatorio.getSituacao())) {
+            return "redirect:/plantao?erro=nao-excluivel";
+        }
+        relatorio.setSituacao("CANCELADO");
+        relatorio.setAtualizadoEm(OffsetDateTime.now(ZONA_BRASILIA));
+        relatorioRepositorio.save(relatorio);
+        return "redirect:/plantao?excluido=true";
     }
 }

@@ -20,4 +20,11 @@ public class FiscalTratativaController {
   MensagemTratativa mensagem=new MensagemTratativa(); mensagem.setId(UUID.randomUUID()); mensagem.setOrganizacaoId(t.getOrganizacaoId()); mensagem.setTratativaId(t.getId()); mensagem.setUsuarioId(usuarioId); mensagem.setMensagem(resposta.trim()); mensagem.setCriadaEm(OffsetDateTime.now()); mensagens.save(mensagem);
   t.setSituacao("EM_ANDAMENTO"); t.setAtualizadaEm(OffsetDateTime.now()); tratativas.save(t); return "redirect:/plantao?resposta=true";
  }
+ @PostMapping("/tratativas/{id}/dispensar") @PreAuthorize("hasRole('FISCAL')") public String dispensar(@PathVariable UUID id,Authentication auth){
+  UUID usuarioId=usuarios.findByEmailIgnoreCase(auth.getName()).orElseThrow().getId(); UUID fiscalId=vigilantes.findByUsuarioId(usuarioId).orElseThrow().getId();
+  var t=tratativas.findById(id).orElseThrow(); var rel=relatorios.findById(t.getRelatorioId()).orElseThrow();
+  if(!rel.getFiscalId().equals(fiscalId)) return "redirect:/plantao?erro=permissao";
+  if("VALIDADA".equals(t.getSituacao())) return "redirect:/plantao?erro=tratativa-validada";
+  t.setSituacao("DISPENSADA"); t.setAtualizadaEm(OffsetDateTime.now()); tratativas.save(t); return "redirect:/plantao?dispensada=true";
+ }
 }
