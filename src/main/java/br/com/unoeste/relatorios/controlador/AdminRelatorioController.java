@@ -85,7 +85,7 @@ public class AdminRelatorioController {
         var usuarioId = usuarios.findByEmailIgnoreCase(autenticacao.getName()).orElseThrow().getId();
         relatorios.findById(id).ifPresent(relatorio -> {
             if (relatorio.getLidoEm() == null) {
-                relatorio.setLidoEm(OffsetDateTime.now());
+                relatorio.setLidoEm(OffsetDateTime.now(ZoneId.of("America/Sao_Paulo")));
                 relatorio.setLidoPorUsuarioId(usuarioId);
                 relatorios.save(relatorio);
             }
