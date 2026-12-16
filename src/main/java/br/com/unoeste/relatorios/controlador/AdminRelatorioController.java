@@ -1,6 +1,8 @@
 package br.com.unoeste.relatorios.controlador;
 
 import br.com.unoeste.relatorios.entidade.Relatorio;
+import br.com.unoeste.relatorios.entidade.Plantao;
+import br.com.unoeste.relatorios.repositorio.PlantaoRepositorio;
 import br.com.unoeste.relatorios.repositorio.RelatorioRepositorio;
 import br.com.unoeste.relatorios.repositorio.UsuarioRepositorio;
 import br.com.unoeste.relatorios.repositorio.VigilanteRepositorio;
@@ -32,25 +34,30 @@ public class AdminRelatorioController {
     private final RelatorioRepositorio relatorios;
     private final UsuarioRepositorio usuarios;
     private final VigilanteRepositorio vigilantes;
+    private final PlantaoRepositorio plantoes;
 
     public AdminRelatorioController(RelatorioRepositorio relatorios, UsuarioRepositorio usuarios,
-                                    VigilanteRepositorio vigilantes) {
+                                    VigilanteRepositorio vigilantes, PlantaoRepositorio plantoes) {
         this.relatorios = relatorios;
         this.usuarios = usuarios;
         this.vigilantes = vigilantes;
+        this.plantoes = plantoes;
     }
 
     @GetMapping("/admin/relatorios")
     public String lista(Model model) {
         Map<UUID, String> nomes = vigilantes.findAll().stream()
                 .collect(Collectors.toMap(v -> v.getId(), v -> v.getNome(), (a, b) -> a));
-        List<RelatorioGrupoView> grupos = construirGrupos(relatorios.findAll(), nomes);
+        Map<UUID, Plantao> plantaoPorId = plantoes.findAll().stream()
+                .collect(Collectors.toMap(Plantao::getId, p -> p, (a, b) -> a));
+        List<RelatorioGrupoView> grupos = construirGrupos(relatorios.findAll(), nomes, plantaoPorId);
         model.addAttribute("grupos", grupos);
         return "admin-relatorios";
     }
 
     /** Agrupa ocorrências do mesmo fiscal em janelas de plantão de até 12 horas. */
-    private List<RelatorioGrupoView> construirGrupos(List<Relatorio> todos, Map<UUID, String> nomes) {
+    private List<RelatorioGrupoView> construirGrupos(List<Relatorio> todos, Map<UUID, String> nomes,
+                                                     Map<UUID, Plantao> plantaoPorId) {
         Map<UUID, List<Relatorio>> porFiscal = todos.stream()
                 .filter(r -> !"CANCELADO".equals(r.getSituacao()))
                 .collect(Collectors.groupingBy(Relatorio::getFiscalId));
@@ -69,7 +76,7 @@ public class AdminRelatorioController {
                         && momento.isAfter(inicioJanela.plusHours(12));
                 if (novaJanela) {
                     grupos.add(new RelatorioGrupoView(fiscalId,
-                            nomes.getOrDefault(fiscalId, "Fiscal não identificado"), atual));
+                            nomes.getOrDefault(fiscalId, "Fiscal não identificado"), atual, plantaoPorId));
                     atual = new ArrayList<>();
                     inicioJanela = null;
                 }
@@ -78,7 +85,7 @@ public class AdminRelatorioController {
             }
             if (!atual.isEmpty()) {
                 grupos.add(new RelatorioGrupoView(fiscalId,
-                        nomes.getOrDefault(fiscalId, "Fiscal não identificado"), atual));
+                        nomes.getOrDefault(fiscalId, "Fiscal não identificado"), atual, plantaoPorId));
             }
         });
         grupos.sort(Comparator.comparing(RelatorioGrupoView::getInicio,
@@ -121,11 +128,14 @@ class RelatorioGrupoView {
     private final UUID fiscalId;
     private final String nomeFiscal;
     private final List<Relatorio> ocorrencias;
+    private final Map<UUID, Plantao> plantaoPorId;
 
-    RelatorioGrupoView(UUID fiscalId, String nomeFiscal, List<Relatorio> ocorrencias) {
+    RelatorioGrupoView(UUID fiscalId, String nomeFiscal, List<Relatorio> ocorrencias,
+                       Map<UUID, Plantao> plantaoPorId) {
         this.fiscalId = fiscalId;
         this.nomeFiscal = nomeFiscal;
         this.ocorrencias = new ArrayList<>(ocorrencias);
+        this.plantaoPorId = plantaoPorId;
     }
 
     public UUID getFiscalId() { return fiscalId; }
@@ -136,7 +146,11 @@ class RelatorioGrupoView {
         return ocorrencias.stream().map(Relatorio::getPlantaoId)
                 .collect(Collectors.collectingAndThen(Collectors.toCollection(LinkedHashSet::new), List::copyOf));
     }
-    public OffsetDateTime getInicio() { return ocorrencias.get(0).getDataOcorrencia(); }
+    public OffsetDateTime getInicio() {
+        return getPlantaoIds().stream().map(plantaoPorId::get).filter(java.util.Objects::nonNull)
+                .map(Plantao::getInicioEm).filter(java.util.Objects::nonNull)
+                .min(Comparator.naturalOrder()).orElse(ocorrencias.get(0).getDataOcorrencia());
+    }
     public String getJanela() {
         OffsetDateTime inicio = getInicio();
         if (inicio == null) return "horário não identificado";
