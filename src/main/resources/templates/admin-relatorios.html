@@ -29,7 +29,7 @@ body{font-family:Segoe UI,Arial,sans-serif;background:#f4f6f9;color:#243447;marg
             <div class="acoes" th:if="${!grupo.todosLidos}">
                 <form method="post" action="/admin/relatorios/grupo/ler">
                     <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-                    <input type="hidden" name="plantaoId" th:value="${grupo.plantaoId}">
+                    <input th:each="pid : ${grupo.plantaoIds}" type="hidden" name="plantaoIds" th:value="${pid}">
                     <button type="submit" class="botao secundario">Marcar plantão inteiro como lido</button>
                 </form>
             </div>
