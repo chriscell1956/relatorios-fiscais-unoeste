@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.security.core.Authentication;
 
 import java.time.LocalDate;
@@ -29,6 +30,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.UUID;
 import java.util.Map;
+import java.util.HashMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -103,6 +105,7 @@ public class PlantaoController {
     public String salvarRelatorio(
             @RequestParam("textoRelatorio") String textoRelatorio,
             @RequestParam("importancia") String importancia,
+            @RequestParam(value = "relatorioId", required = false) UUID relatorioId,
             Model model,
             Authentication autenticacao) {
 
@@ -133,6 +136,20 @@ public class PlantaoController {
             plantaoRepositorio.save(plantao);
         }
 
+        if (relatorioId != null) {
+            Relatorio existente = relatorioRepositorio.findById(relatorioId).orElse(null);
+            if (existente == null || !fiscalId.equals(existente.getFiscalId())
+                    || !plantao.getId().equals(existente.getPlantaoId())
+                    || !"EM_EDICAO".equals(existente.getSituacao())) {
+                return "redirect:/plantao?erro=permissao";
+            }
+            existente.setTextoRelatorio(textoRelatorio.trim());
+            existente.setImportancia(importancia);
+            existente.setAtualizadoEm(agora);
+            relatorioRepositorio.save(existente);
+            return "redirect:/plantao?editado=true";
+        }
+
         // Criar Relatorio
         Relatorio relatorio = new Relatorio();
         relatorio.setId(UUID.randomUUID());
@@ -148,6 +165,46 @@ public class PlantaoController {
         relatorioRepositorio.save(relatorio);
 
         return "redirect:/plantao?sucesso=true";
+    }
+
+    /** Salva automaticamente uma linha sem criar cartões ou apagar o histórico. */
+    @PostMapping("/plantao/rascunho")
+    @PreAuthorize("hasRole('FISCAL')")
+    @ResponseBody
+    public Map<String, Object> salvarRascunho(@RequestParam(value = "relatorioId", required = false) UUID relatorioId,
+                                               @RequestParam String textoRelatorio,
+                                               @RequestParam(defaultValue = "NORMAL") String importancia,
+                                               Authentication autenticacao) {
+        Map<String, Object> resposta = new HashMap<>();
+        if (textoRelatorio == null || textoRelatorio.isBlank() || textoRelatorio.length() > 10000) {
+            resposta.put("salvo", false); resposta.put("mensagem", "Texto vazio ou muito longo"); return resposta;
+        }
+        UUID usuarioId = usuarios.findByEmailIgnoreCase(autenticacao.getName()).orElseThrow().getId();
+        Vigilante vigilante = vigilanteRepositorio.findByUsuarioId(usuarioId).orElseThrow();
+        OffsetDateTime agora = OffsetDateTime.now(ZONA_BRASILIA);
+        Relatorio relatorio = relatorioId == null ? null : relatorioRepositorio.findById(relatorioId).orElse(null);
+        if (relatorio != null && (!vigilante.getId().equals(relatorio.getFiscalId())
+                || !"EM_EDICAO".equals(relatorio.getSituacao()))) {
+            resposta.put("salvo", false); resposta.put("mensagem", "Relatório não editável"); return resposta;
+        }
+        Plantao plantao = plantaoRepositorio.findFirstByFiscalIdAndSituacaoOrderByInicioEmDesc(vigilante.getId(), "EM_ANDAMENTO").orElse(null);
+        if (plantao == null || plantao.getInicioEm() == null || agora.isAfter(plantao.getInicioEm().plusHours(12))) {
+            if (plantao != null && "EM_ANDAMENTO".equals(plantao.getSituacao())) {
+                plantao.setSituacao("ENCERRADO"); plantao.setFimEm(plantao.getInicioEm().plusHours(12)); plantaoRepositorio.save(plantao);
+            }
+            plantao = new Plantao(); plantao.setId(UUID.randomUUID()); plantao.setOrganizacaoId(vigilante.getOrganizacaoId());
+            plantao.setFiscalId(vigilante.getId()); plantao.setUnidadeId(vigilante.getUnidadeId()); plantao.setInicioEm(agora);
+            plantao.setSituacao("EM_ANDAMENTO"); plantao.setCriadoEm(agora); plantaoRepositorio.save(plantao);
+        }
+        if (relatorio == null) {
+            relatorio = new Relatorio(); relatorio.setId(UUID.randomUUID()); relatorio.setOrganizacaoId(vigilante.getOrganizacaoId());
+            relatorio.setPlantaoId(plantao.getId()); relatorio.setFiscalId(vigilante.getId()); relatorio.setDataRelatorio(LocalDate.now(ZONA_BRASILIA));
+            relatorio.setDataOcorrencia(agora); relatorio.setSituacao("EM_EDICAO"); relatorio.setCriadoEm(agora);
+        }
+        relatorio.setTextoRelatorio(textoRelatorio.trim()); relatorio.setImportancia(importancia); relatorio.setAtualizadoEm(agora);
+        relatorioRepositorio.save(relatorio);
+        resposta.put("salvo", true); resposta.put("id", relatorio.getId()); resposta.put("horario", relatorio.getDataOcorrencia());
+        return resposta;
     }
 
     @PostMapping("/plantao/relatorios/{id}/editar")
